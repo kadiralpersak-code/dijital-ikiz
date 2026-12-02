@@ -268,4 +268,18 @@ describe("energyEngine — Fiziksel Hesaplama Motoru", () => {
     expect(cold).toBeGreaterThan(mild);
     expect(estimateCalendarMonthKwh(baseClassroom, 7, 21, 30)).toBeNull();
   });
+
+  it("tasarruf farkları işaretlidir: kışın sensör senaryosu aylık artış gösterebilir", () => {
+    const c = runWhatIfComparison(baseClassroom, winter, { motionSensorLighting: true });
+    expect(c.monthlySavedKwh).toBeLessThan(0);
+    expect(c.monthlySavedPercent).toBeLessThan(0);
+  });
+
+  it("olağan dışı büyük sapmada tüm okul faturası uyarısı verir", () => {
+    const r = calculateClassroomEnergy(
+      { ...baseClassroom, actual: { electricKwh: 0, fuelKwh: 0, totalKwh: 10000, hasBreakdown: false } },
+      winter
+    );
+    expect(r.deviationDiagnosis).toContain("tüm okula ait");
+  });
 });

@@ -8,7 +8,6 @@ import {
   AlertCircle,
   AlertTriangle,
   CheckCircle2,
-  Leaf,
   School,
   CalendarRange,
   History,
@@ -27,6 +26,7 @@ import {
   SCHOOL_MONTHS,
 } from "@/lib/constants";
 import { CostAnalysisCard } from "@/components/CostAnalysisCard";
+import { SavingsBand } from "@/components/SavingsBand";
 import { HowWeCalculated } from "@/components/HowWeCalculated";
 import { SimulationHistoryList } from "@/components/SimulationHistoryList";
 import { WeatherFetcher } from "@/components/WeatherFetcher";
@@ -469,7 +469,7 @@ export function SimulationWorkspace({
             )}
             <div>
               <p className="text-sm font-bold text-navy">
-                Gerçek Fatura vs. Teorik Model Analizi ({activeComparison.scenarioLabel})
+                Gerçek Fatura ile Mevcut Durum Modeli Karşılaştırması
               </p>
               <p className="mt-1 text-sm leading-relaxed text-slate-800">
                 {activeComparison.baseline.deviationDiagnosis}
@@ -537,34 +537,11 @@ export function SimulationWorkspace({
 
           {/* What-If Tasarruf Bandı */}
           {activeComparison.hasWhatIf && (
-            <div className="rounded-2xl border border-emerald-200 bg-emerald-50/70 p-5">
-              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                <div className="flex items-start gap-2.5">
-                  <Leaf className="mt-0.5 h-5 w-5 shrink-0 text-eco" />
-                  <div>
-                    <h3 className="text-sm font-bold text-navy">
-                      {activeComparison.scenarioLabel} Tasarruf Potansiyeli
-                    </h3>
-                    <p className="mt-0.5 text-xs text-slate-700">
-                      Mevcut duruma kıyasla aylık{" "}
-                      <strong>{fmt(activeComparison.monthlySavedKwh, 1)} kWh</strong>{" "}
-                      (%{fmt(activeComparison.monthlySavedPercent, 1)}) enerji ve
-                      eğitim yılı boyunca{" "}
-                      <strong>{fmt(activeComparison.annualSavedKwh, 0)} kWh</strong> ve{" "}
-                      <strong>{fmt(activeComparison.annualSavedCo2Kg, 1)} kg CO₂</strong>{" "}
-                      azaltım sağlanabilir.
-                    </p>
-                  </div>
-                </div>
-                <span className="w-fit shrink-0 rounded-full bg-eco px-3.5 py-1.5 text-xs font-bold text-white">
-                  %{fmt(activeComparison.monthlySavedPercent, 1)} Tasarruf
-                </span>
-              </div>
-            </div>
+            <SavingsBand comparison={activeComparison} />
           )}
 
           {/* Maliyet ve Geri Ödeme */}
-          <CostAnalysisCard comparison={activeComparison} />
+          <CostAnalysisCard comparison={activeComparison} fuel={fuel} />
 
           {/* Eğitim Yılı Tahmini */}
           <div className="rounded-2xl border border-line bg-white p-4 sm:p-5">

@@ -57,3 +57,13 @@ describe("sınıf modeli yardımcıları", () => {
     expect(devices).toHaveLength(1);
   });
 });
+
+import { describeChange } from "../format";
+
+describe("describeChange", () => {
+  it("işarete göre az/fazla yazar", () => {
+    expect(describeChange(12.34, 1, "kWh")).toBe("12,3 kWh daha az");
+    expect(describeChange(-3.1, 1, "kWh")).toBe("3,1 kWh daha fazla");
+    expect(describeChange(0.01, 1, "kWh")).toBe("değişim yok (0 kWh)");
+  });
+});

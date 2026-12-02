@@ -1,12 +1,21 @@
 import { Wallet } from "lucide-react";
 import type { WhatIfComparisonResult } from "@/lib/energyEngine";
+import type { FuelInfo } from "@/lib/constants";
+import { fmt } from "@/lib/format";
 
 function tl(value: number): string {
-  return `${value.toLocaleString("tr-TR", { maximumFractionDigits: 0 })} TL`;
+  return `${fmt(value, 0)} TL`;
 }
 
-export function CostAnalysisCard({ comparison }: { comparison: WhatIfComparisonResult }) {
-  const { cost } = comparison;
+interface CostAnalysisCardProps {
+  comparison: WhatIfComparisonResult;
+  /** Sınıfın mevcut yakıtı (birim fiyat etiketi için) */
+  fuel: FuelInfo | null;
+}
+
+export function CostAnalysisCard({ comparison, fuel }: CostAnalysisCardProps) {
+  const { cost, hasWhatIf } = comparison;
+  const saved = cost.annualSavedTl;
 
   return (
     <div className="rounded-2xl border border-line bg-white p-4 sm:p-5">
@@ -17,18 +26,28 @@ export function CostAnalysisCard({ comparison }: { comparison: WhatIfComparisonR
 
       <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
         <div>
-          <p className="text-xs text-slate-500">Aylık enerji maliyeti</p>
-          <p className="text-base font-bold text-navy">{tl(cost.baselineMonthlyTl)}</p>
+          <p className="text-xs text-slate-500">Aylık maliyet{hasWhatIf ? " (mevcut → senaryo)" : ""}</p>
+          <p className="text-base font-bold text-navy">
+            {tl(cost.baselineMonthlyTl)}
+            {hasWhatIf && <span className="text-slate-500"> → {tl(cost.improvedMonthlyTl)}</span>}
+          </p>
         </div>
         <div>
-          <p className="text-xs text-slate-500">Eğitim yılı maliyeti</p>
-          <p className="text-base font-bold text-navy">{tl(cost.baselineSeasonTl)}</p>
+          <p className="text-xs text-slate-500">
+            Eğitim yılı maliyeti{hasWhatIf ? " (mevcut → senaryo)" : ""}
+          </p>
+          <p className="text-base font-bold text-navy">
+            {tl(cost.baselineSeasonTl)}
+            {hasWhatIf && <span className="text-slate-500"> → {tl(cost.improvedSeasonTl)}</span>}
+          </p>
         </div>
-        {comparison.hasWhatIf && (
+        {hasWhatIf && (
           <>
             <div>
-              <p className="text-xs text-slate-500">Yıllık tasarruf</p>
-              <p className="text-base font-bold text-eco">{tl(cost.annualSavedTl)}</p>
+              <p className="text-xs text-slate-500">{saved >= 0 ? "Yıllık tasarruf" : "Yıllık ek maliyet"}</p>
+              <p className={`text-base font-bold ${saved >= 0 ? "text-eco" : "text-danger"}`}>
+                {tl(Math.abs(saved))}
+              </p>
             </div>
             <div>
               <p className="text-xs text-slate-500">Geri ödeme süresi</p>
@@ -36,15 +55,15 @@ export function CostAnalysisCard({ comparison }: { comparison: WhatIfComparisonR
                 {cost.investmentTl === 0
                   ? "Yatırımsız"
                   : cost.paybackYears === null
-                    ? "Tasarruf yok"
-                    : `${cost.paybackYears.toLocaleString("tr-TR", { maximumFractionDigits: 1 })} yıl`}
+                    ? "Geri ödemez"
+                    : `${fmt(cost.paybackYears, 1)} yıl`}
               </p>
             </div>
           </>
         )}
       </div>
 
-      {comparison.hasWhatIf && cost.investmentItems.length > 0 && (
+      {hasWhatIf && cost.investmentItems.length > 0 && (
         <div className="mt-4 rounded-xl bg-slate-50 p-3">
           <p className="text-xs font-semibold text-slate-700">
             Tahmini yatırım: {tl(cost.investmentTl)}
@@ -61,10 +80,9 @@ export function CostAnalysisCard({ comparison }: { comparison: WhatIfComparisonR
       )}
 
       <p className="mt-3 text-[11px] text-slate-500">
-        Kullanılan fiyatlar: elektrik{" "}
-        {cost.prices.electricityTlPerKwh.toLocaleString("tr-TR")} TL/kWh
-        {cost.prices.fuelTlPerUnit > 0 &&
-          `, yakıt ${cost.prices.fuelTlPerUnit.toLocaleString("tr-TR")} TL/birim`}
+        Kullanılan fiyatlar: elektrik {fmt(cost.prices.electricityTlPerKwh, 2)} TL/kWh
+        {fuel && cost.prices.fuelTlPerUnit > 0 &&
+          `, ${fuel.label.toLocaleLowerCase("tr-TR")} ${fmt(cost.prices.fuelTlPerUnit, 2)} TL/${fuel.unit}`}
         . Yatırım maliyetleri yaklaşık piyasa değerleridir.
       </p>
     </div>

@@ -20,7 +20,7 @@ import {
   WALL_INSULATION_LABELS,
   WINDOW_TYPE_LABELS,
 } from "@/lib/constants";
-import { fmt } from "@/lib/format";
+import { describeChange, fmt } from "@/lib/format";
 
 // PDF'in standart yazı tiplerinde ğ, ş, ı, İ yoktur; Inter gömülür (SIL OFL 1.1).
 const FONT_DIR = path.join(process.cwd(), "src", "assets", "fonts");
@@ -453,18 +453,25 @@ export function SimulationReport({ data }: { data: SimulationReportData }) {
             />
 
             <View style={[s.callout, { backgroundColor: C.ecoLight, borderColor: "#A7F3D0" }]}>
-              <Text style={[s.calloutTitle, { color: C.eco }]}>Tasarruf ve Geri Ödeme</Text>
+              <Text style={[s.calloutTitle, { color: C.eco }]}>Mevcut Duruma Göre Fark</Text>
               <Text>
-                Aylık {fmt(cmp.monthlySavedKwh, 1)} kWh (%{fmt(cmp.monthlySavedPercent, 1)}), eğitim
-                yılı boyunca {fmt(cmp.annualSavedKwh, 0)} kWh, {fmt(cmp.annualSavedCo2Kg, 0)} kg CO₂ ve{" "}
-                {tl(cmp.cost.annualSavedTl)} tasarruf.
+                Bu dış sıcaklıkta aylık {describeChange(cmp.monthlySavedKwh, 1, "kWh")}. Eğitim yılı
+                boyunca {describeChange(cmp.annualSavedKwh, 0, "kWh")} enerji,{" "}
+                {describeChange(cmp.annualSavedCo2Kg, 0, "kg CO₂")} karbon ve{" "}
+                {describeChange(cmp.cost.annualSavedTl, 0, "TL")} maliyet.
               </Text>
+              {cmp.monthlySavedKwh < 0 && (
+                <Text style={{ marginTop: 3 }}>
+                  Kışın lamba ve cihazların ısısı azalınca eksik kalan ısıyı ısıtıcı karşılar; bu
+                  yüzden soğuk aylarda toplam tüketim artabilir.
+                </Text>
+              )}
               <Text style={{ marginTop: 3 }}>
                 Tahmini yatırım: {tl(cmp.cost.investmentTl)} •{" "}
                 {cmp.cost.investmentTl === 0
                   ? "Yatırım gerektirmeyen davranış değişikliği."
                   : cmp.cost.paybackYears === null
-                    ? "Bu senaryo enerji maliyetini düşürmüyor."
+                    ? "Bu senaryo yıllık enerji maliyetini düşürmüyor; yatırım geri ödemez."
                     : `Geri ödeme süresi: ${fmt(cmp.cost.paybackYears, 1)} yıl`}
               </Text>
             </View>

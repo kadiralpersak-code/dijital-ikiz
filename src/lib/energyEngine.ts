@@ -252,6 +252,11 @@ export function buildDeviationDiagnosis(
     message = `Gerçek tüketiminiz teorik modelle büyük ölçüde uyumlu (%${abs} sapma).`;
   }
 
+  if (diffPercent >= 200) {
+    message +=
+      " Fark olağan dışı büyük: girilen fatura büyük olasılıkla tüm okula ait. Sınıfın payını (ör. okul faturası ÷ ısıtılan sınıf sayısı) girin.";
+  }
+
   if (breakdown) {
     const heatingPct = percentDiff(
       breakdown.actualHeatingKwh,
@@ -701,22 +706,18 @@ export function runWhatIfComparison(
     ? estimateSeason(modified.classroom, modified.conditions.targetIndoorTempC)
     : baselineSeason;
 
+  // Farklar işaretlidir: eksi değer, senaryonun tüketimi artırdığı anlamına gelir
+  // (ör. kışın LED ve hareket sensörü lamba ısısını azaltır, ısıtma bunu telafi eder).
   const monthlySavedKwh = round2(
-    Math.max(0, baseline.estimatedMonthlyTotalKwh - improved.estimatedMonthlyTotalKwh)
+    baseline.estimatedMonthlyTotalKwh - improved.estimatedMonthlyTotalKwh
   );
   const monthlySavedPercent =
     baseline.estimatedMonthlyTotalKwh > 0
       ? round2((monthlySavedKwh / baseline.estimatedMonthlyTotalKwh) * 100)
       : 0;
-  const monthlySavedCo2Kg = round2(
-    Math.max(0, baseline.monthlyCo2Kg - improved.monthlyCo2Kg)
-  );
-  const annualSavedKwh = round2(
-    Math.max(0, baselineSeason.totalKwh - improvedSeason.totalKwh)
-  );
-  const annualSavedCo2Kg = round2(
-    Math.max(0, baselineSeason.co2Kg - improvedSeason.co2Kg)
-  );
+  const monthlySavedCo2Kg = round2(baseline.monthlyCo2Kg - improved.monthlyCo2Kg);
+  const annualSavedKwh = round2(baselineSeason.totalKwh - improvedSeason.totalKwh);
+  const annualSavedCo2Kg = round2(baselineSeason.co2Kg - improvedSeason.co2Kg);
 
   // Maliyet ve geri ödeme analizi
   const baseStyle = classroom.heatingStyle;
@@ -745,7 +746,7 @@ export function runWhatIfComparison(
     improvedSeason.electricKwh,
     prices
   );
-  const annualSavedTl = Math.max(0, baselineSeasonTl - improvedSeasonTl);
+  const annualSavedTl = baselineSeasonTl - improvedSeasonTl;
   const investmentItems = hasWhatIf ? buildInvestmentItems(classroom, whatIf) : [];
   const investmentTl = investmentItems.reduce((sum, i) => sum + i.tl, 0);
   const paybackYears =
