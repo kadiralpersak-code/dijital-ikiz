@@ -3,7 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { getCurrentSession } from "@/lib/auth";
 import { unauthorizedResponse } from "@/lib/apiHelpers";
 import { SAMPLE_CLASSROOM_DATA } from "@/lib/constants";
-import { toClassroomData } from "@/lib/classroomModel";
+import { resolveClassroomLocation, toClassroomData } from "@/lib/classroomModel";
 
 export async function POST() {
   const session = await getCurrentSession();
@@ -26,6 +26,7 @@ export async function POST() {
       data: {
         userId: session.userId,
         ...toClassroomData({ ...SAMPLE_CLASSROOM_DATA, name: uniqueName }),
+        ...(await resolveClassroomLocation(SAMPLE_CLASSROOM_DATA)),
       },
     });
 

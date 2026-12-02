@@ -2,6 +2,7 @@ import type { Classroom, HeatingStyle, Prisma } from "@prisma/client";
 import { HEATING_STYLE_LABELS, type DigitalDevice } from "./constants";
 import type { ActualConsumption, ClassroomPhysicsInput } from "./energyEngine";
 import { digitalDeviceSchema, type ClassroomInput } from "./validation";
+import { resolveCoordinates } from "./weather";
 
 /** Veritabanındaki JSON cihaz listesini doğrulayarak okur; bozuk kayıtları atlar. */
 export function parseDigitalDevices(value: unknown): DigitalDevice[] {
@@ -108,5 +109,37 @@ export function toClassroomData(data: ClassroomInput) {
       data.actualMonthlyElectricKwh,
       fuelAmount
     ),
+  };
+}
+
+type LocationFields = Pick<Classroom, "province" | "district" | "latitude" | "longitude">;
+
+/**
+ * Formdaki il/ilçeyi koordinata çevirir. İl/ilçe değişmediyse kayıtlı koordinat
+ * yeniden kullanılır; böylece her kayıtta dış servise gidilmez.
+ */
+export async function resolveClassroomLocation(
+  data: Pick<ClassroomInput, "province" | "district">,
+  previous?: LocationFields | null
+): Promise<LocationFields> {
+  if (!data.province) {
+    return { province: null, district: null, latitude: null, longitude: null };
+  }
+  const district = data.district || null;
+  if (
+    previous &&
+    previous.province === data.province &&
+    (previous.district ?? null) === district &&
+    previous.latitude !== null &&
+    previous.longitude !== null
+  ) {
+    return { ...previous, district };
+  }
+  const coords = await resolveCoordinates(data.province, district);
+  return {
+    province: data.province,
+    district,
+    latitude: coords?.latitude ?? null,
+    longitude: coords?.longitude ?? null,
   };
 }

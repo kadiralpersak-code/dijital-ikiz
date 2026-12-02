@@ -12,6 +12,7 @@ import {
   HEATING_STYLE_LABELS,
 } from "@/lib/constants";
 import { estimateCalendarMonthKwh } from "@/lib/energyEngine";
+import { fetchMonthlyMeanTemperatures, monthKey } from "@/lib/weather";
 
 interface PageProps {
   params: Promise<{ id: string }>;
@@ -41,15 +42,43 @@ export default async function SinifDuzenlePage({ params }: PageProps) {
     where: { classroomId: classroom.id },
     orderBy: [{ year: "asc" }, { month: "asc" }],
   });
-  const bills: BillRow[] = rawBills.map((b) => ({
-    id: b.id,
-    year: b.year,
-    month: b.month,
-    electricKwh: b.electricKwh,
-    fuelAmount: b.fuelAmount,
-    totalKwh: b.totalKwh,
-    modelKwh: estimateCalendarMonthKwh(physics, b.month, DEFAULT_TARGET_INDOOR_TEMP_C),
-  }));
+
+  // Sınıfın konumu varsa her faturanın ayı için ölçülmüş ortalama sıcaklık alınır
+  // (tek istek). Servis yanıt vermezse bölgenin uzun yıllar ortalamasına dönülür.
+  let measuredMeans = new Map<string, number>();
+  let weatherFailed = false;
+  if (classroom.latitude !== null && classroom.longitude !== null && rawBills.length > 0) {
+    const first = rawBills[0];
+    const last = rawBills[rawBills.length - 1];
+    try {
+      measuredMeans = await fetchMonthlyMeanTemperatures(
+        { latitude: classroom.latitude, longitude: classroom.longitude },
+        { year: first.year, month: first.month },
+        { year: last.year, month: last.month }
+      );
+    } catch {
+      weatherFailed = true;
+    }
+  }
+
+  const bills: BillRow[] = rawBills.map((b) => {
+    const measured = measuredMeans.get(monthKey(b.year, b.month));
+    return {
+      id: b.id,
+      year: b.year,
+      month: b.month,
+      electricKwh: b.electricKwh,
+      fuelAmount: b.fuelAmount,
+      totalKwh: b.totalKwh,
+      outdoorTempC: measured ?? null,
+      modelKwh: estimateCalendarMonthKwh(
+        physics,
+        b.month,
+        DEFAULT_TARGET_INDOOR_TEMP_C,
+        measured
+      ),
+    };
+  });
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-8">
@@ -102,6 +131,8 @@ export default async function SinifDuzenlePage({ params }: PageProps) {
             wallInsulation: classroom.wallInsulation,
             facadeOrientation: classroom.facadeOrientation,
             climateRegion: classroom.climateRegion,
+            province: classroom.province ?? "",
+            district: classroom.district ?? "",
             actualMonthlyElectricKwh: classroom.actualMonthlyElectricKwh,
             actualMonthlyFuelAmount: classroom.actualMonthlyFuelAmount,
             actualMonthlyEnergyKwh: classroom.actualMonthlyEnergyKwh,
@@ -114,6 +145,8 @@ export default async function SinifDuzenlePage({ params }: PageProps) {
           classroomId={classroom.id}
           fuel={HEATING_STYLE_LABELS[classroom.heatingStyle].fuel}
           bills={bills}
+          hasLocation={classroom.latitude !== null}
+          weatherFailed={weatherFailed}
         />
       </div>
     </div>

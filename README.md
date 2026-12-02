@@ -30,11 +30,11 @@ Her simülasyonun altındaki **"Nasıl Hesapladık?"** paneli, bu adımların he
 1. **Kayıt olun** (e-posta + en az 8 karakterli şifre) ve giriş yapın.
 2. **Panelde** "Örnek Sınıf Ekle" ile hazır *10-A Fen Sınıfı* ikizini oluşturun ya da **"Yeni Sınıf Ekle"** ile kendi sınıfınızı girin:
    - boyutlar, pencere sayısı/alanı, cam türü,
-   - iklim bölgesi, kat konumu, pencerelerin baktığı yön, duvar yalıtımı,
+   - il ve ilçe (isteğe bağlı; seçilince iklim bölgesi otomatik önerilir), kat konumu, pencerelerin baktığı yön, duvar yalıtımı,
    - ısınma sistemi, günlük ısıtma süresi, öğrenci sayısı, lambalar ve dijital cihazlar,
    - faturadaki aylık elektrik (kWh) ve doğalgaz (m³) / kömür (kg) tüketimi.
 3. **Sınıf sayfasında** aylık faturaları girin. Grafik, her ay gerçek tüketim ile modelin tahminini yan yana gösterir.
-4. **Simülasyon ekranında** dış sıcaklığı girin (ya da bölge ortalamasından ay seçin), istediğiniz iyileştirmeleri işaretleyip **"Simülasyonu Çalıştır"**a basın.
+4. **Simülasyon ekranında** dış sıcaklığı girin ya da sınıfa il eklediyseniz **"Şu anki sıcaklık"** / **"Ay ortalaması"** ile hava durumundan otomatik alın, istediğiniz iyileştirmeleri işaretleyip **"Simülasyonu Çalıştır"**a basın.
 5. Sonuçlarda sapma tanısını, ısı kaybı dağılımını, ısı dengesini, eğitim yılı tahminini, maliyet/geri ödeme analizini ve adım adım formülleri inceleyin.
 6. Geçmiş simülasyonları **CSV** olarak indirin veya raporu **yazdırın / PDF** olarak kaydedin.
 
@@ -46,7 +46,8 @@ Her simülasyonun altındaki **"Nasıl Hesapladık?"** paneli, bu adımların he
 - **Sapma analizi:** Gerçek fatura ile model karşılaştırılır. Isıtma ve elektrik sapması ayrı raporlanır, Türkçe tanı mesajı üretilir.
 - **"Ne Olurdu?" senaryoları:** Isıcam, LED, mantolama, pencere fitili, ısı pompası, hareket sensörü, bekleme modunu kapatma ve 0–4 °C termostat düşürme.
 - **Maliyet ve geri ödeme:** Düzenlenebilir birim fiyatlarla aylık ve yıllık TL maliyet, yatırım kalemleri ve geri ödeme süresi.
-- **Fatura geçmişi:** Aylık faturalar ile modelin aynı ay tahmini grafikte karşılaştırılır.
+- **Fatura geçmişi:** Aylık faturalar ile modelin aynı ay tahmini grafikte karşılaştırılır. Sınıfın konumu girilmişse model, o ay **ölçülen** ortalama dış sıcaklıkla hesaplanır.
+- **Hava durumu entegrasyonu:** 81 il ve ilçe konumuna göre anlık sıcaklık ve geçmiş ay ortalaması [Open-Meteo](https://open-meteo.com) üzerinden alınır (anahtarsız, CC BY 4.0). Çağrılar yalnızca sunucudan yapılır, dışarıya sadece koordinat gönderilir. Servis yanıt vermezse elle giriş ve bölge ortalaması kullanılmaya devam eder; sorgular simülasyon hakkı harcamaz.
 - **Grafikler (Recharts):** Isı kaybı dağılımı, ısı dengesi, senaryo karşılaştırma, gerçek–teorik kıyas, eğitim yılı aylık tüketim.
 
 ## Kullanım kotası
@@ -130,3 +131,4 @@ Her push'ta GitHub Actions bu adımları otomatik çalıştırır (`.github/work
 | 8 | Eğitsel derinlik | "Nasıl Hesapladık?" paneli, ısı dengesi grafiği, CSV/PDF |
 | 9 | Güvenlik | Oturum iptali, kaba kuvvet koruması, CSRF, güvenlik başlıkları |
 | 10 | Kalite | Marka token'ları, Türkçe sayı biçimi, bileşen ayrıştırma, API testleri |
+| 11 | Hava durumu | İl/ilçe konumu, anlık ve aylık ortalama sıcaklık, faturalarda ölçülmüş sıcaklık |

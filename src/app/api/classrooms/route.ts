@@ -3,7 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { getCurrentSession } from "@/lib/auth";
 import { unauthorizedResponse } from "@/lib/apiHelpers";
 import { classroomSchema } from "@/lib/validation";
-import { toClassroomData } from "@/lib/classroomModel";
+import { resolveClassroomLocation, toClassroomData } from "@/lib/classroomModel";
 
 export async function GET() {
   const session = await getCurrentSession();
@@ -37,7 +37,11 @@ export async function POST(request: Request) {
     }
 
     const classroom = await prisma.classroom.create({
-      data: { userId: session.userId, ...toClassroomData(parsed.data) },
+      data: {
+        userId: session.userId,
+        ...toClassroomData(parsed.data),
+        ...(await resolveClassroomLocation(parsed.data)),
+      },
     });
 
     return NextResponse.json({ classroom }, { status: 201 });

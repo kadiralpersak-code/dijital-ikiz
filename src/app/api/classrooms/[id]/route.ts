@@ -3,7 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { getCurrentSession } from "@/lib/auth";
 import { isValidUuid, notFoundResponse, unauthorizedResponse } from "@/lib/apiHelpers";
 import { classroomSchema } from "@/lib/validation";
-import { toClassroomData } from "@/lib/classroomModel";
+import { resolveClassroomLocation, toClassroomData } from "@/lib/classroomModel";
 
 interface RouteContext {
   params: Promise<{ id: string }>;
@@ -58,7 +58,10 @@ export async function PUT(request: Request, context: RouteContext) {
 
     const classroom = await prisma.classroom.update({
       where: { id: existing.id },
-      data: toClassroomData(parsed.data),
+      data: {
+        ...toClassroomData(parsed.data),
+        ...(await resolveClassroomLocation(parsed.data, existing)),
+      },
     });
 
     return NextResponse.json({ classroom });

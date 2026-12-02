@@ -189,6 +189,21 @@ export const FACADE_ORIENTATION_LABELS: Record<
   BATI: { label: "Batı", solarIrradianceW: 55 },
 };
 
+export const MONTH_NAMES = [
+  "Ocak",
+  "Şubat",
+  "Mart",
+  "Nisan",
+  "Mayıs",
+  "Haziran",
+  "Temmuz",
+  "Ağustos",
+  "Eylül",
+  "Ekim",
+  "Kasım",
+  "Aralık",
+];
+
 /** Eğitim yılı ayları; Eylül ve Haziran yarım ay sayılır (toplam 9 ay). */
 export const SCHOOL_MONTHS: { key: string; label: string; weight: number }[] = [
   { key: "EYL", label: "Eylül", weight: 0.5 },
@@ -321,6 +336,8 @@ export const SAMPLE_CLASSROOM_DATA = {
   wallInsulation: "YALITIMSIZ" as WallInsulation,
   facadeOrientation: "DOGU" as FacadeOrientation,
   climateRegion: "BOLGE_2" as ClimateRegion,
+  province: "İstanbul",
+  district: "",
   actualMonthlyElectricKwh: 150,
   actualMonthlyFuelAmount: 70,
 };

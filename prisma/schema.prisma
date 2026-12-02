@@ -94,6 +94,11 @@ model Classroom {
   wallInsulation           WallInsulation    @default(STANDART) @map("wall_insulation")
   facadeOrientation        FacadeOrientation @default(GUNEY) @map("facade_orientation")
   climateRegion            ClimateRegion     @default(BOLGE_2) @map("climate_region")
+  /// Hava durumu verisi için konum (isteğe bağlı)
+  province                 String?           @map("province")
+  district                 String?           @map("district")
+  latitude                 Float?            @map("latitude")
+  longitude                Float?            @map("longitude")
   createdAt                DateTime          @default(now()) @map("created_at")
   updatedAt                DateTime          @updatedAt @map("updated_at")
 

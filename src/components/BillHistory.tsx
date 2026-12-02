@@ -14,23 +14,9 @@ import {
   XAxis,
   YAxis,
 } from "recharts";
-import type { FuelInfo } from "@/lib/constants";
+import { MONTH_NAMES, type FuelInfo } from "@/lib/constants";
 import { fmt } from "@/lib/format";
 
-export const MONTH_NAMES = [
-  "Ocak",
-  "Şubat",
-  "Mart",
-  "Nisan",
-  "Mayıs",
-  "Haziran",
-  "Temmuz",
-  "Ağustos",
-  "Eylül",
-  "Ekim",
-  "Kasım",
-  "Aralık",
-];
 
 export interface BillRow {
   id: string;
@@ -39,6 +25,8 @@ export interface BillRow {
   electricKwh: number;
   fuelAmount: number;
   totalKwh: number;
+  /** O ayın ölçülmüş ortalama dış sıcaklığı; yoksa bölge ortalaması kullanılmıştır */
+  outdoorTempC: number | null;
   /** Modelin aynı ay için tahmini; yaz tatilinde null */
   modelKwh: number | null;
 }
@@ -47,9 +35,17 @@ interface BillHistoryProps {
   classroomId: string;
   fuel: FuelInfo | null;
   bills: BillRow[];
+  hasLocation: boolean;
+  weatherFailed: boolean;
 }
 
-export function BillHistory({ classroomId, fuel, bills }: BillHistoryProps) {
+export function BillHistory({
+  classroomId,
+  fuel,
+  bills,
+  hasLocation,
+  weatherFailed,
+}: BillHistoryProps) {
   const router = useRouter();
   const now = new Date();
   const [year, setYear] = useState(String(now.getFullYear()));
@@ -133,9 +129,19 @@ export function BillHistory({ classroomId, fuel, bills }: BillHistoryProps) {
       </div>
       <p className="mt-1 text-xs text-slate-500">
         Her ayın faturasını girerek dijital ikizin ay ay ne kadar isabetli olduğunu görün.
-        Model tahmini, sınıfın iklim bölgesinin o aya ait ortalama sıcaklığıyla ve 21 °C hedefle
-        hesaplanır (simülasyon hakkı harcamaz).
+        Model tahmini 21 °C hedefle ve{" "}
+        {hasLocation
+          ? "sınıfın konumunda o ay ölçülen ortalama dış sıcaklıkla"
+          : "iklim bölgesinin uzun yıllar ortalamasıyla (gerçek ölçüm için sınıfa il ekleyin)"}{" "}
+        hesaplanır; simülasyon hakkı harcamaz.
+        {hasLocation && " Hava verisi: Open-Meteo.com (CC BY 4.0)."}
       </p>
+
+      {weatherFailed && (
+        <p className="mt-3 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-warn-dark">
+          Hava durumu servisine şu anda ulaşılamadı; model çizgisi bölge ortalamasıyla çizildi.
+        </p>
+      )}
 
       {error && (
         <div
@@ -284,6 +290,10 @@ export function BillHistory({ classroomId, fuel, bills }: BillHistoryProps) {
                     {b.modelKwh !== null &&
                       ` • Model ${b.modelKwh.toLocaleString("tr-TR", { maximumFractionDigits: 0 })} kWh`}
                     {b.modelKwh === null && " • Yaz tatili (model tahmini yok)"}
+                    {b.modelKwh !== null &&
+                      (b.outdoorTempC !== null
+                        ? ` • Dış ort. ${fmt(b.outdoorTempC, 1)} °C (ölçüm)`
+                        : " • Dış sıcaklık: bölge ortalaması")}
                   </p>
                 </div>
                 <button

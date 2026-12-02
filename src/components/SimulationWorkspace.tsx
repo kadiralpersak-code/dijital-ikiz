@@ -28,6 +28,7 @@ import {
 import { CostAnalysisCard } from "@/components/CostAnalysisCard";
 import { HowWeCalculated } from "@/components/HowWeCalculated";
 import { SimulationHistoryList } from "@/components/SimulationHistoryList";
+import { WeatherFetcher } from "@/components/WeatherFetcher";
 import {
   EMPTY_WHAT_IF,
   WhatIfPanel,
@@ -43,6 +44,8 @@ export interface ClassroomOption {
   windowType: string;
   lampType: string;
   climateRegion: ClimateRegion;
+  /** Sınıfa il girilmişse hava durumundan sıcaklık alınabilir */
+  hasLocation: boolean;
   heatingStyle: HeatingStyle;
   actualMonthlyEnergyKwh: number;
 }
@@ -328,6 +331,14 @@ export function SimulationWorkspace({
               onChange={(e) => setOutdoorTempC(e.target.value)}
               className="mt-1.5 w-full rounded-xl border border-line px-3.5 py-2.5 text-sm focus:border-eco focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
             />
+            {selectedClassroom && (
+              <WeatherFetcher
+                key={selectedClassroom.id}
+                classroomId={selectedClassroom.id}
+                hasLocation={selectedClassroom.hasLocation}
+                onTemperature={(t) => setOutdoorTempC(String(t))}
+              />
+            )}
             {selectedRegion && (
               <select
                 aria-label="Bölgenin aylık ortalama sıcaklığını kullan"
@@ -337,7 +348,7 @@ export function SimulationWorkspace({
                 }}
                 className="mt-2 w-full rounded-lg border border-line bg-slate-50 px-2.5 py-1.5 text-xs text-slate-700"
               >
-                <option value="">Faturanın ayını seçin (bölge ortalaması)…</option>
+                <option value="">Bölgenin uzun yıllar ortalamasından seçin…</option>
                 {SCHOOL_MONTHS.map((m, i) => (
                   <option key={m.key} value={String(selectedRegion.monthlyTempsC[i])}>
                     {m.label}: {selectedRegion.monthlyTempsC[i].toLocaleString("tr-TR")} °C

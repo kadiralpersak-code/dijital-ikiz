@@ -781,16 +781,22 @@ export function runWhatIfComparison(
 }
 
 /**
- * Takvim ayı (1–12) için modelin tahmin ettiği toplam tüketim. Yaz tatili
- * (Temmuz, Ağustos) için null döner.
+ * Takvim ayı (1–12) için modelin tahmin ettiği toplam tüketim. Dış sıcaklık
+ * verilirse (ör. o ayın ölçülmüş ortalaması) o kullanılır; verilmezse iklim
+ * bölgesinin uzun yıllar ortalaması. Yaz tatili (Temmuz, Ağustos) için null döner.
  */
 export function estimateCalendarMonthKwh(
   classroom: ClassroomPhysicsInput,
   calendarMonth: number,
-  targetIndoorTempC: number
+  targetIndoorTempC: number,
+  outdoorTempC?: number
 ): number | null {
   const schoolIndex = calendarMonth >= 9 ? calendarMonth - 9 : calendarMonth + 3;
   if (schoolIndex < 0 || schoolIndex > 9) return null;
-  const season = estimateSeason(classroom, targetIndoorTempC);
-  return season.months[schoolIndex]?.totalKwh ?? null;
+  if (outdoorTempC === undefined) {
+    const season = estimateSeason(classroom, targetIndoorTempC);
+    return season.months[schoolIndex]?.totalKwh ?? null;
+  }
+  const b = computeHeatBalance(classroom, outdoorTempC, targetIndoorTempC);
+  return round2((b.heatingKwh + b.electricKwh) * SCHOOL_MONTHS[schoolIndex].weight);
 }

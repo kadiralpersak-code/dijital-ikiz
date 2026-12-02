@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { PROVINCE_NAMES } from "./provinces";
 
 export const digitalDeviceSchema = z.object({
   name: z
@@ -87,6 +88,18 @@ export const classroomSchema = z.object({
   climateRegion: z.enum(["BOLGE_1", "BOLGE_2", "BOLGE_3", "BOLGE_4"], {
     message: "Geçerli bir iklim bölgesi seçin.",
   }),
+  province: z
+    .string()
+    .trim()
+    .refine((v) => v === "" || PROVINCE_NAMES.includes(v), {
+      message: "Listeden geçerli bir il seçin.",
+    })
+    .default(""),
+  district: z
+    .string()
+    .trim()
+    .max(60, "İlçe adı en fazla 60 karakter olabilir.")
+    .default(""),
   actualMonthlyElectricKwh: z.coerce
     .number()
     .min(0, "Aylık elektrik tüketimi negatif olamaz.")

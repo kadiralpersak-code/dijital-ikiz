@@ -35,6 +35,7 @@ export default async function SimulasyonPage({ searchParams }: PageProps) {
         lampType: true,
         climateRegion: true,
         heatingStyle: true,
+        latitude: true,
         actualMonthlyEnergyKwh: true,
       },
     }),
@@ -94,7 +95,10 @@ export default async function SimulasyonPage({ searchParams }: PageProps) {
 
       <div className="mt-6">
         <SimulationWorkspace
-          classrooms={classrooms}
+          classrooms={classrooms.map(({ latitude, ...c }) => ({
+            ...c,
+            hasLocation: latitude !== null,
+          }))}
           initialClassroomId={initialClassroomId}
           initialQuota={quota}
           initialHistory={initialHistory}

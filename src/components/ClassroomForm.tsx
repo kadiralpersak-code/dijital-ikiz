@@ -23,6 +23,7 @@ import {
   Users,
 } from "lucide-react";
 import { DeviceListEditor } from "@/components/DeviceListEditor";
+import { findProvince, PROVINCES } from "@/lib/provinces";
 import {
   CLIMATE_REGION_LABELS,
   FACADE_ORIENTATION_LABELS,
@@ -53,6 +54,8 @@ export interface ClassroomFormInitialData {
   wallInsulation: WallInsulation;
   facadeOrientation: FacadeOrientation;
   climateRegion: ClimateRegion;
+  province: string;
+  district: string;
   actualMonthlyElectricKwh: number;
   actualMonthlyFuelAmount: number;
   /** Eski kayıtlarda yalnızca toplam tüketim vardır */
@@ -82,6 +85,8 @@ const DEFAULT_DATA: ClassroomFormInitialData = {
   wallInsulation: "STANDART",
   facadeOrientation: "GUNEY",
   climateRegion: "BOLGE_2",
+  province: "",
+  district: "",
   actualMonthlyElectricKwh: 150,
   actualMonthlyFuelAmount: 50,
 };
@@ -124,6 +129,14 @@ export function ClassroomForm({ mode, initialData }: ClassroomFormProps) {
   const [climateRegion, setClimateRegion] = useState<ClimateRegion>(
     data.climateRegion
   );
+  const [province, setProvince] = useState(data.province);
+  const [district, setDistrict] = useState(data.district);
+
+  function handleProvinceChange(value: string) {
+    setProvince(value);
+    const match = findProvince(value);
+    if (match) setClimateRegion(match.region);
+  }
   const isLegacyConsumption =
     mode === "edit" &&
     data.actualMonthlyElectricKwh === 0 &&
@@ -169,6 +182,8 @@ export function ClassroomForm({ mode, initialData }: ClassroomFormProps) {
         wallInsulation,
         facadeOrientation,
         climateRegion,
+        province,
+        district: province ? district : "",
         actualMonthlyElectricKwh: Number(actualMonthlyElectricKwh),
         actualMonthlyFuelAmount: fuel ? Number(actualMonthlyFuelAmount) : 0,
       };
@@ -366,6 +381,46 @@ export function ClassroomForm({ mode, initialData }: ClassroomFormProps) {
           <h2 className="text-base font-bold">Bina Konumu ve İklim</h2>
         </div>
         <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div>
+            <label htmlFor="province" className="block text-sm font-medium text-navy">
+              İl
+            </label>
+            <select
+              id="province"
+              value={province}
+              onChange={(e) => handleProvinceChange(e.target.value)}
+              className={INPUT_CLASS}
+            >
+              <option value="">Seçilmedi (hava verisi kullanılmaz)</option>
+              {PROVINCES.map((p) => (
+                <option key={p.plate} value={p.name}>
+                  {p.name}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <label htmlFor="district" className="block text-sm font-medium text-navy">
+              İlçe (isteğe bağlı)
+            </label>
+            <input
+              id="district"
+              type="text"
+              maxLength={60}
+              disabled={!province}
+              value={district}
+              onChange={(e) => setDistrict(e.target.value)}
+              placeholder={province ? "Örn: Çankaya" : "Önce il seçin"}
+              className={`${INPUT_CLASS} disabled:bg-slate-50 disabled:text-slate-400`}
+            />
+          </div>
+          <p className="-mt-2 text-xs text-slate-500 sm:col-span-2">
+            İl seçilirse simülasyon ekranında dış sıcaklık hava durumundan otomatik alınabilir
+            ve fatura grafiğinde o ayın gerçek ortalama sıcaklığı kullanılır. İlçe bulunamazsa
+            il merkezi esas alınır.
+          </p>
+
           <div className="sm:col-span-2">
             <label htmlFor="climateRegion" className="block text-sm font-medium text-navy">
               İklim Bölgesi (TS 825)
@@ -383,8 +438,8 @@ export function ClassroomForm({ mode, initialData }: ClassroomFormProps) {
               ))}
             </select>
             <p className="mt-1.5 text-xs text-slate-500">
-              Eğitim yılı boyunca aylık enerji ve karbon tahmini bu bölgenin aylık ortalama
-              sıcaklıklarıyla hesaplanır.
+              İl seçildiğinde bölge otomatik önerilir; gerekirse değiştirebilirsiniz. Eğitim
+              yılı tahmini bu bölgenin uzun yıllar aylık ortalamalarıyla hesaplanır.
             </p>
           </div>
 

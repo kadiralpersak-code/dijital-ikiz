@@ -261,4 +261,11 @@ describe("energyEngine — Fiziksel Hesaplama Motoru", () => {
     const season = estimateSeason(baseClassroom, 21);
     expect(ocak).toBe(season.months.find((m) => m.key === "OCA")!.totalKwh);
   });
+
+  it("takvim ayı tahmini verilen ölçülmüş sıcaklığı kullanır", () => {
+    const cold = estimateCalendarMonthKwh(baseClassroom, 1, 21, -5)!;
+    const mild = estimateCalendarMonthKwh(baseClassroom, 1, 21, 10)!;
+    expect(cold).toBeGreaterThan(mild);
+    expect(estimateCalendarMonthKwh(baseClassroom, 7, 21, 30)).toBeNull();
+  });
 });
