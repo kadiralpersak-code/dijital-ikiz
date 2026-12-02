@@ -1,20 +1,38 @@
 @import "tailwindcss";
 
-:root {
-  --bg-main: #f8fafc;
-  --bg-card: #ffffff;
-  --border-subtle: #e2e8f0;
-  --accent-eco: #059669;
-  --accent-eco-hover: #047857;
-  --accent-navy: #0f172a;
-  --warning-amber: #d97706;
-  --danger-red: #dc2626;
+/*
+ * EkoSınıf İkiz marka token'ları. Bileşenlerde bg-eco, text-navy, border-line gibi
+ * sınıflarla kullanılır; renk değiştirmek için yalnızca burayı güncellemek yeterlidir.
+ */
+@theme {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+
+  --color-eco: #059669;
+  --color-eco-dark: #047857;
+  --color-navy: #0f172a;
+  --color-line: #e2e8f0;
+  --color-canvas: #f8fafc;
+  --color-warn: #d97706;
+  --color-warn-dark: #92400e;
+  --color-danger: #dc2626;
+  --color-insulation: #7c3aed;
+  --color-air: #0891b2;
 }
 
 html,
 body {
-  background-color: var(--bg-main);
-  color: var(--accent-navy);
+  background-color: var(--color-canvas);
+  color: var(--color-navy);
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
+}
+
+@media print {
+  body {
+    background: #ffffff;
+  }
+  section,
+  .rounded-2xl {
+    break-inside: avoid;
+  }
 }

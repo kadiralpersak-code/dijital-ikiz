@@ -56,7 +56,7 @@ export default async function SinifDuzenlePage({ params }: PageProps) {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link
           href="/panel"
-          className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-[#0F172A]"
+          className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-navy"
         >
           <ArrowLeft className="h-4 w-4" />
           Panele Dön
@@ -64,7 +64,7 @@ export default async function SinifDuzenlePage({ params }: PageProps) {
 
         <Link
           href={`/simulasyon?sinif=${classroom.id}`}
-          className="inline-flex items-center gap-1.5 rounded-lg bg-[#059669] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#047857]"
+          className="inline-flex items-center gap-1.5 rounded-lg bg-eco px-3.5 py-2 text-xs font-semibold text-white hover:bg-eco-dark"
         >
           <Flame className="h-4 w-4" />
           Bu Sınıfla Simülasyon Başlat
@@ -72,7 +72,7 @@ export default async function SinifDuzenlePage({ params }: PageProps) {
       </div>
 
       <div className="mt-4">
-        <h1 className="text-2xl font-bold text-[#0F172A]">
+        <h1 className="text-2xl font-bold text-navy">
           Sınıfı Düzenle: {classroom.name}
         </h1>
         <p className="mt-1 text-sm text-slate-600">

@@ -12,28 +12,28 @@ export function QuotaBanner({ quota }: QuotaBannerProps) {
   );
 
   const barColor = quota.isExceeded
-    ? "bg-[#DC2626]"
+    ? "bg-danger"
     : quota.remaining <= 1
-      ? "bg-[#D97706]"
-      : "bg-[#059669]";
+      ? "bg-warn"
+      : "bg-eco";
 
   return (
     <div
       className={`rounded-2xl border p-4 sm:p-5 ${
         quota.isExceeded
           ? "border-red-200 bg-red-50/80"
-          : "border-[#E2E8F0] bg-white"
+          : "border-line bg-white"
       }`}
     >
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <div className="flex items-center gap-2.5">
           {quota.isExceeded ? (
-            <AlertTriangle className="h-5 w-5 shrink-0 text-[#DC2626]" />
+            <AlertTriangle className="h-5 w-5 shrink-0 text-danger" />
           ) : (
-            <Gauge className="h-5 w-5 shrink-0 text-[#059669]" />
+            <Gauge className="h-5 w-5 shrink-0 text-eco" />
           )}
           <div>
-            <p className="text-sm font-bold text-[#0F172A]">
+            <p className="text-sm font-bold text-navy">
               Bugünkü Kalan Simülasyon Hakkınız: {quota.remaining} / {quota.limit}
             </p>
             <p className="text-xs text-slate-600">
@@ -45,8 +45,8 @@ export function QuotaBanner({ quota }: QuotaBannerProps) {
         <span
           className={`inline-flex w-fit items-center gap-1 rounded-full px-3 py-1 text-xs font-semibold ${
             quota.isExceeded
-              ? "bg-red-100 text-[#DC2626]"
-              : "bg-emerald-50 text-[#059669]"
+              ? "bg-red-100 text-danger"
+              : "bg-emerald-50 text-eco"
           }`}
         >
           {quota.isExceeded ? (
@@ -69,7 +69,7 @@ export function QuotaBanner({ quota }: QuotaBannerProps) {
       </div>
 
       {quota.isExceeded && (
-        <p className="mt-3 text-xs font-medium leading-relaxed text-[#DC2626]">
+        <p className="mt-3 text-xs font-medium leading-relaxed text-danger">
           {QUOTA_EXCEEDED_MESSAGE}
         </p>
       )}

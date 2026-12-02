@@ -34,6 +34,7 @@ import {
   WINDOW_TYPE_LABELS,
   type DigitalDevice,
 } from "./constants";
+import { fmt } from "./format";
 
 /** Sonuç nesnesinin yapısı değiştiğinde artırılır; eski kayıtlar ayrıntılı gösterilmez. */
 export const ENGINE_MODEL_VERSION = 3;
@@ -238,15 +239,15 @@ export function buildDeviationDiagnosis(
 
   const diffPercent = round2((diffKwh / estimatedKwh) * 100);
   const severity = severityFor(diffPercent);
-  const abs = Math.abs(diffPercent).toFixed(1);
+  const abs = fmt(Math.abs(diffPercent), 1);
 
   let message: string;
   if (severity === "CRITICAL") {
-    message = `Gerçek tüketiminiz teorik modelden %${abs} yüksek (${diffKwh.toFixed(1)} kWh fazlalık): Ciddi yalıtım kaçağı, pencere fitil aşınması veya ders dışı açık bırakılan cihazlar olabilir.`;
+    message = `Gerçek tüketiminiz teorik modelden %${abs} yüksek (${fmt(diffKwh, 1)} kWh fazlalık): Ciddi yalıtım kaçağı, pencere fitil aşınması veya ders dışı açık bırakılan cihazlar olabilir.`;
   } else if (severity === "WARNING") {
-    message = `Gerçek tüketiminiz teorik modelden %${abs} yüksek (${diffKwh.toFixed(1)} kWh fazlalık): Yalıtım kaçağı, gereksiz havalandırma veya ders dışı açık bırakılan lamba/cihazlar olabilir.`;
+    message = `Gerçek tüketiminiz teorik modelden %${abs} yüksek (${fmt(diffKwh, 1)} kWh fazlalık): Yalıtım kaçağı, gereksiz havalandırma veya ders dışı açık bırakılan lamba/cihazlar olabilir.`;
   } else if (severity === "EFFICIENT") {
-    message = `Gerçek tüketiminiz teorik modelden %${abs} düşük (${Math.abs(diffKwh).toFixed(1)} kWh tasarruf): Sınıfınız güneş kazancı, komşu sınıf yalıtımı veya bilinçli kullanım sayesinde verimli çalışıyor.`;
+    message = `Gerçek tüketiminiz teorik modelden %${abs} düşük (${fmt(Math.abs(diffKwh), 1)} kWh tasarruf): Sınıfınız güneş kazancı, komşu sınıf yalıtımı veya bilinçli kullanım sayesinde verimli çalışıyor.`;
   } else {
     message = `Gerçek tüketiminiz teorik modelle büyük ölçüde uyumlu (%${abs} sapma).`;
   }
@@ -262,10 +263,10 @@ export function buildDeviationDiagnosis(
     );
     const parts: string[] = [];
     if (heatingPct !== null) {
-      parts.push(`ısıtmada %${heatingPct > 0 ? "+" : ""}${heatingPct.toFixed(1)}`);
+      parts.push(`ısıtmada %${heatingPct > 0 ? "+" : ""}${fmt(heatingPct, 1)}`);
     }
     if (electricPct !== null) {
-      parts.push(`elektrikte %${electricPct > 0 ? "+" : ""}${electricPct.toFixed(1)}`);
+      parts.push(`elektrikte %${electricPct > 0 ? "+" : ""}${fmt(electricPct, 1)}`);
     }
     if (parts.length > 0) {
       message += ` Ayrıntı: ${parts.join(", ")} sapma.`;

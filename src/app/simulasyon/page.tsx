@@ -83,7 +83,7 @@ export default async function SimulasyonPage({ searchParams }: PageProps) {
   return (
     <div className="mx-auto max-w-6xl px-4 py-8">
       <div>
-        <h1 className="text-2xl font-bold text-[#0F172A]">
+        <h1 className="text-2xl font-bold text-navy">
           Enerji ve Isı Kaybı Simülasyonu
         </h1>
         <p className="mt-1 text-sm text-slate-600">

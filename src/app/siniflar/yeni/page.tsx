@@ -14,14 +14,14 @@ export default async function YeniSinifPage() {
     <div className="mx-auto max-w-3xl px-4 py-8">
       <Link
         href="/panel"
-        className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-[#0F172A]"
+        className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-navy"
       >
         <ArrowLeft className="h-4 w-4" />
         Panele Dön
       </Link>
 
       <div className="mt-4">
-        <h1 className="text-2xl font-bold text-[#0F172A]">
+        <h1 className="text-2xl font-bold text-navy">
           Yeni Dijital İkiz Sınıf Oluştur
         </h1>
         <p className="mt-1 text-sm text-slate-600">

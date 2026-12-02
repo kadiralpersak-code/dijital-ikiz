@@ -35,12 +35,12 @@ export function SampleClassroomButton() {
         type="button"
         onClick={handleCreateSample}
         disabled={loading}
-        className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-sm font-semibold text-[#059669] hover:bg-emerald-100 transition-colors disabled:opacity-60 sm:w-auto cursor-pointer"
+        className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-2.5 text-sm font-semibold text-eco hover:bg-emerald-100 transition-colors disabled:opacity-60 sm:w-auto cursor-pointer"
       >
         <Sparkles className="h-4 w-4" />
         {loading ? "Ekleniyor..." : "Örnek Sınıf Ekle (10-A Fen Sınıfı)"}
       </button>
-      {error && <p className="mt-1.5 text-xs text-[#DC2626]">{error}</p>}
+      {error && <p className="mt-1.5 text-xs text-danger">{error}</p>}
     </div>
   );
 }

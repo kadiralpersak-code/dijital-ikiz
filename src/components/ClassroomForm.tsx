@@ -12,11 +12,9 @@ import type {
   WindowType,
 } from "@prisma/client";
 import {
-  Plus,
   Trash2,
   Save,
   AlertCircle,
-  Monitor,
   Lightbulb,
   Flame,
   Maximize2,
@@ -24,9 +22,9 @@ import {
   MapPin,
   Users,
 } from "lucide-react";
+import { DeviceListEditor } from "@/components/DeviceListEditor";
 import {
   CLIMATE_REGION_LABELS,
-  DIGITAL_DEVICE_PRESETS,
   FACADE_ORIENTATION_LABELS,
   FLOOR_POSITION_LABELS,
   HEATING_STYLE_LABELS,
@@ -89,7 +87,7 @@ const DEFAULT_DATA: ClassroomFormInitialData = {
 };
 
 const INPUT_CLASS =
-  "mt-1.5 w-full rounded-xl border border-[#E2E8F0] bg-white px-3.5 py-2.5 text-sm focus:border-[#059669] focus:outline-none focus:ring-2 focus:ring-emerald-500/20";
+  "mt-1.5 w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm focus:border-eco focus:outline-none focus:ring-2 focus:ring-emerald-500/20";
 
 export function ClassroomForm({ mode, initialData }: ClassroomFormProps) {
   const router = useRouter();
@@ -146,34 +144,6 @@ export function ClassroomForm({ mode, initialData }: ClassroomFormProps) {
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [deleting, setDeleting] = useState(false);
-
-  function addDevice(preset?: DigitalDevice) {
-    setDigitalDevices((prev) => [
-      ...prev,
-      preset
-        ? { ...preset }
-        : { name: "", count: 1, watt: 100, daily_hours: 4 },
-    ]);
-  }
-
-  function updateDevice(
-    index: number,
-    field: keyof DigitalDevice,
-    value: string
-  ) {
-    setDigitalDevices((prev) =>
-      prev.map((item, i) => {
-        if (i !== index) return item;
-        if (field === "name") return { ...item, name: value };
-        const numeric = Number(value);
-        return { ...item, [field]: Number.isNaN(numeric) ? 0 : numeric };
-      })
-    );
-  }
-
-  function removeDevice(index: number) {
-    setDigitalDevices((prev) => prev.filter((_, i) => i !== index));
-  }
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
@@ -261,7 +231,7 @@ export function ClassroomForm({ mode, initialData }: ClassroomFormProps) {
       {error && (
         <div
           role="alert"
-          className="flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-[#DC2626]"
+          className="flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-danger"
         >
           <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
           <span>{error}</span>
@@ -269,14 +239,14 @@ export function ClassroomForm({ mode, initialData }: ClassroomFormProps) {
       )}
 
       {/* 1. Fiziksel Boyutlar ve Pencere */}
-      <section className="rounded-2xl border border-[#E2E8F0] bg-white p-5 sm:p-6">
-        <div className="flex items-center gap-2 text-[#0F172A]">
-          <Maximize2 className="h-5 w-5 text-[#059669]" />
+      <section className="rounded-2xl border border-line bg-white p-5 sm:p-6">
+        <div className="flex items-center gap-2 text-navy">
+          <Maximize2 className="h-5 w-5 text-eco" />
           <h2 className="text-base font-bold">Fiziksel Boyutlar ve Cam Özellikleri</h2>
         </div>
         <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div className="sm:col-span-2">
-            <label htmlFor="name" className="block text-sm font-medium text-[#0F172A]">
+            <label htmlFor="name" className="block text-sm font-medium text-navy">
               Sınıf Adı
             </label>
             <input
@@ -286,12 +256,12 @@ export function ClassroomForm({ mode, initialData }: ClassroomFormProps) {
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="Örn: 10-A Fen Sınıfı"
-              className="mt-1.5 w-full rounded-xl border border-[#E2E8F0] px-3.5 py-2.5 text-sm focus:border-[#059669] focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+              className="mt-1.5 w-full rounded-xl border border-line px-3.5 py-2.5 text-sm focus:border-eco focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
             />
           </div>
 
           <div>
-            <label htmlFor="areaM2" className="block text-sm font-medium text-[#0F172A]">
+            <label htmlFor="areaM2" className="block text-sm font-medium text-navy">
               Sınıf Büyüklüğü (m²)
             </label>
             <input
@@ -303,14 +273,14 @@ export function ClassroomForm({ mode, initialData }: ClassroomFormProps) {
               required
               value={areaM2}
               onChange={(e) => setAreaM2(e.target.value)}
-              className="mt-1.5 w-full rounded-xl border border-[#E2E8F0] px-3.5 py-2.5 text-sm focus:border-[#059669] focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+              className="mt-1.5 w-full rounded-xl border border-line px-3.5 py-2.5 text-sm focus:border-eco focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
             />
           </div>
 
           <div>
             <label
               htmlFor="ceilingHeightM"
-              className="block text-sm font-medium text-[#0F172A]"
+              className="block text-sm font-medium text-navy"
             >
               Tavan Yüksekliği (m)
             </label>
@@ -323,14 +293,14 @@ export function ClassroomForm({ mode, initialData }: ClassroomFormProps) {
               required
               value={ceilingHeightM}
               onChange={(e) => setCeilingHeightM(e.target.value)}
-              className="mt-1.5 w-full rounded-xl border border-[#E2E8F0] px-3.5 py-2.5 text-sm focus:border-[#059669] focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+              className="mt-1.5 w-full rounded-xl border border-line px-3.5 py-2.5 text-sm focus:border-eco focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
             />
           </div>
 
           <div>
             <label
               htmlFor="windowCount"
-              className="block text-sm font-medium text-[#0F172A]"
+              className="block text-sm font-medium text-navy"
             >
               Cam / Pencere Sayısı
             </label>
@@ -342,14 +312,14 @@ export function ClassroomForm({ mode, initialData }: ClassroomFormProps) {
               required
               value={windowCount}
               onChange={(e) => setWindowCount(e.target.value)}
-              className="mt-1.5 w-full rounded-xl border border-[#E2E8F0] px-3.5 py-2.5 text-sm focus:border-[#059669] focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+              className="mt-1.5 w-full rounded-xl border border-line px-3.5 py-2.5 text-sm focus:border-eco focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
             />
           </div>
 
           <div>
             <label
               htmlFor="singleWindowAreaM2"
-              className="block text-sm font-medium text-[#0F172A]"
+              className="block text-sm font-medium text-navy"
             >
               Tek Pencere Alanı (m²)
             </label>
@@ -362,14 +332,14 @@ export function ClassroomForm({ mode, initialData }: ClassroomFormProps) {
               required
               value={singleWindowAreaM2}
               onChange={(e) => setSingleWindowAreaM2(e.target.value)}
-              className="mt-1.5 w-full rounded-xl border border-[#E2E8F0] px-3.5 py-2.5 text-sm focus:border-[#059669] focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+              className="mt-1.5 w-full rounded-xl border border-line px-3.5 py-2.5 text-sm focus:border-eco focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
             />
           </div>
 
           <div className="sm:col-span-2">
             <label
               htmlFor="windowType"
-              className="block text-sm font-medium text-[#0F172A]"
+              className="block text-sm font-medium text-navy"
             >
               Cam Türü
             </label>
@@ -377,7 +347,7 @@ export function ClassroomForm({ mode, initialData }: ClassroomFormProps) {
               id="windowType"
               value={windowType}
               onChange={(e) => setWindowType(e.target.value as WindowType)}
-              className="mt-1.5 w-full rounded-xl border border-[#E2E8F0] bg-white px-3.5 py-2.5 text-sm focus:border-[#059669] focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+              className="mt-1.5 w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm focus:border-eco focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
             >
               {(Object.keys(WINDOW_TYPE_LABELS) as WindowType[]).map((key) => (
                 <option key={key} value={key}>
@@ -390,14 +360,14 @@ export function ClassroomForm({ mode, initialData }: ClassroomFormProps) {
       </section>
 
       {/* 2. Bina Konumu ve İklim */}
-      <section className="rounded-2xl border border-[#E2E8F0] bg-white p-5 sm:p-6">
-        <div className="flex items-center gap-2 text-[#0F172A]">
-          <MapPin className="h-5 w-5 text-[#059669]" />
+      <section className="rounded-2xl border border-line bg-white p-5 sm:p-6">
+        <div className="flex items-center gap-2 text-navy">
+          <MapPin className="h-5 w-5 text-eco" />
           <h2 className="text-base font-bold">Bina Konumu ve İklim</h2>
         </div>
         <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div className="sm:col-span-2">
-            <label htmlFor="climateRegion" className="block text-sm font-medium text-[#0F172A]">
+            <label htmlFor="climateRegion" className="block text-sm font-medium text-navy">
               İklim Bölgesi (TS 825)
             </label>
             <select
@@ -419,7 +389,7 @@ export function ClassroomForm({ mode, initialData }: ClassroomFormProps) {
           </div>
 
           <div>
-            <label htmlFor="floorPosition" className="block text-sm font-medium text-[#0F172A]">
+            <label htmlFor="floorPosition" className="block text-sm font-medium text-navy">
               Sınıfın Bulunduğu Kat
             </label>
             <select
@@ -437,7 +407,7 @@ export function ClassroomForm({ mode, initialData }: ClassroomFormProps) {
           </div>
 
           <div>
-            <label htmlFor="facadeOrientation" className="block text-sm font-medium text-[#0F172A]">
+            <label htmlFor="facadeOrientation" className="block text-sm font-medium text-navy">
               Pencerelerin Baktığı Yön
             </label>
             <select
@@ -455,7 +425,7 @@ export function ClassroomForm({ mode, initialData }: ClassroomFormProps) {
           </div>
 
           <div className="sm:col-span-2">
-            <label htmlFor="wallInsulation" className="block text-sm font-medium text-[#0F172A]">
+            <label htmlFor="wallInsulation" className="block text-sm font-medium text-navy">
               Dış Duvar ve Çatı Yalıtımı
             </label>
             <select
@@ -475,9 +445,9 @@ export function ClassroomForm({ mode, initialData }: ClassroomFormProps) {
       </section>
 
       {/* 3. Isınma ve Aydınlatma */}
-      <section className="rounded-2xl border border-[#E2E8F0] bg-white p-5 sm:p-6">
-        <div className="flex items-center gap-2 text-[#0F172A]">
-          <Flame className="h-5 w-5 text-[#D97706]" />
+      <section className="rounded-2xl border border-line bg-white p-5 sm:p-6">
+        <div className="flex items-center gap-2 text-navy">
+          <Flame className="h-5 w-5 text-warn" />
           <h2 className="text-base font-bold">Isınma, Kullanım ve Aydınlatma</h2>
         </div>
 
@@ -485,7 +455,7 @@ export function ClassroomForm({ mode, initialData }: ClassroomFormProps) {
           <div className="sm:col-span-2">
             <label
               htmlFor="heatingStyle"
-              className="block text-sm font-medium text-[#0F172A]"
+              className="block text-sm font-medium text-navy"
             >
               Isınma Stili
             </label>
@@ -493,7 +463,7 @@ export function ClassroomForm({ mode, initialData }: ClassroomFormProps) {
               id="heatingStyle"
               value={heatingStyle}
               onChange={(e) => setHeatingStyle(e.target.value as HeatingStyle)}
-              className="mt-1.5 w-full rounded-xl border border-[#E2E8F0] bg-white px-3.5 py-2.5 text-sm focus:border-[#059669] focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+              className="mt-1.5 w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm focus:border-eco focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
             >
               {(Object.keys(HEATING_STYLE_LABELS) as HeatingStyle[]).map((key) => (
                 <option key={key} value={key}>
@@ -507,7 +477,7 @@ export function ClassroomForm({ mode, initialData }: ClassroomFormProps) {
           <div>
             <label
               htmlFor="heatingHoursPerDay"
-              className="block text-sm font-medium text-[#0F172A]"
+              className="block text-sm font-medium text-navy"
             >
               Günlük Isıtma Süresi (saat)
             </label>
@@ -530,9 +500,9 @@ export function ClassroomForm({ mode, initialData }: ClassroomFormProps) {
           <div>
             <label
               htmlFor="studentCount"
-              className="flex items-center gap-1.5 text-sm font-medium text-[#0F172A]"
+              className="flex items-center gap-1.5 text-sm font-medium text-navy"
             >
-              <Users className="h-4 w-4 text-[#059669]" />
+              <Users className="h-4 w-4 text-eco" />
               Öğrenci Sayısı
             </label>
             <input
@@ -553,16 +523,16 @@ export function ClassroomForm({ mode, initialData }: ClassroomFormProps) {
           <div>
             <label
               htmlFor="lampType"
-              className="flex items-center gap-1.5 text-sm font-medium text-[#0F172A]"
+              className="flex items-center gap-1.5 text-sm font-medium text-navy"
             >
-              <Lightbulb className="h-4 w-4 text-[#D97706]" />
+              <Lightbulb className="h-4 w-4 text-warn" />
               Lamba Türü
             </label>
             <select
               id="lampType"
               value={lampType}
               onChange={(e) => setLampType(e.target.value as LampType)}
-              className="mt-1.5 w-full rounded-xl border border-[#E2E8F0] bg-white px-3.5 py-2.5 text-sm focus:border-[#059669] focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+              className="mt-1.5 w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm focus:border-eco focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
             >
               {(Object.keys(LAMP_TYPE_LABELS) as LampType[]).map((key) => (
                 <option key={key} value={key}>
@@ -576,7 +546,7 @@ export function ClassroomForm({ mode, initialData }: ClassroomFormProps) {
             <div>
               <label
                 htmlFor="lampCount"
-                className="block text-sm font-medium text-[#0F172A]"
+                className="block text-sm font-medium text-navy"
               >
                 Lamba Adedi
               </label>
@@ -588,14 +558,14 @@ export function ClassroomForm({ mode, initialData }: ClassroomFormProps) {
                 required
                 value={lampCount}
                 onChange={(e) => setLampCount(e.target.value)}
-                className="mt-1.5 w-full rounded-xl border border-[#E2E8F0] px-3 py-2.5 text-sm focus:border-[#059669] focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+                className="mt-1.5 w-full rounded-xl border border-line px-3 py-2.5 text-sm focus:border-eco focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
               />
             </div>
 
             <div>
               <label
                 htmlFor="lampDailyHours"
-                className="block text-sm font-medium text-[#0F172A]"
+                className="block text-sm font-medium text-navy"
               >
                 Günlük Saat
               </label>
@@ -608,7 +578,7 @@ export function ClassroomForm({ mode, initialData }: ClassroomFormProps) {
                 required
                 value={lampDailyHours}
                 onChange={(e) => setLampDailyHours(e.target.value)}
-                className="mt-1.5 w-full rounded-xl border border-[#E2E8F0] px-3 py-2.5 text-sm focus:border-[#059669] focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+                className="mt-1.5 w-full rounded-xl border border-line px-3 py-2.5 text-sm focus:border-eco focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
               />
             </div>
           </div>
@@ -616,133 +586,17 @@ export function ClassroomForm({ mode, initialData }: ClassroomFormProps) {
       </section>
 
       {/* 4. Dijital Cihazlar */}
-      <section className="rounded-2xl border border-[#E2E8F0] bg-white p-5 sm:p-6">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-center gap-2 text-[#0F172A]">
-            <Monitor className="h-5 w-5 text-[#0F172A]" />
-            <h2 className="text-base font-bold">Dijital Cihazlar ve Elektrik Yükü</h2>
-          </div>
-          <button
-            type="button"
-            onClick={() => addDevice()}
-            className="inline-flex items-center justify-center gap-1.5 rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-1.5 text-xs font-semibold text-[#059669] hover:bg-emerald-100 cursor-pointer"
-          >
-            <Plus className="h-3.5 w-3.5" />
-            Özel Cihaz Ekle
-          </button>
-        </div>
-
-        {/* Hızlı Şablonlar */}
-        <div className="mt-3 flex flex-wrap gap-2">
-          {DIGITAL_DEVICE_PRESETS.map((preset) => (
-            <button
-              key={preset.name}
-              type="button"
-              onClick={() => addDevice(preset)}
-              className="rounded-full border border-[#E2E8F0] bg-slate-50 px-3 py-1 text-xs font-medium text-slate-700 hover:border-emerald-300 hover:bg-emerald-50 hover:text-[#059669] transition-colors cursor-pointer"
-            >
-              + {preset.name} ({preset.watt} W)
-            </button>
-          ))}
-        </div>
-
-        {digitalDevices.length === 0 ? (
-          <p className="mt-4 rounded-xl border border-dashed border-[#E2E8F0] p-4 text-center text-xs text-slate-500">
-            Henüz dijital cihaz eklenmedi. Yukarıdaki hazır şablonları kullanabilir veya
-            &ldquo;Özel Cihaz Ekle&rdquo; butonuna tıklayabilirsiniz.
-          </p>
-        ) : (
-          <div className="mt-4 space-y-3">
-            {digitalDevices.map((device, index) => (
-              <div
-                key={index}
-                className="grid grid-cols-1 gap-3 rounded-xl border border-[#E2E8F0] bg-slate-50/70 p-3.5 sm:grid-cols-12 sm:items-end"
-              >
-                <div className="sm:col-span-4">
-                  <label className="block text-xs font-medium text-slate-600">
-                    Cihaz Adı
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={device.name}
-                    onChange={(e) => updateDevice(index, "name", e.target.value)}
-                    placeholder="Örn: Akıllı Tahta"
-                    className="mt-1 w-full rounded-lg border border-[#E2E8F0] bg-white px-3 py-2 text-sm"
-                  />
-                </div>
-                <div className="grid grid-cols-3 gap-2 sm:col-span-7">
-                  <div>
-                    <label className="block text-xs font-medium text-slate-600">
-                      Adet
-                    </label>
-                    <input
-                      type="number"
-                      min="1"
-                      max="100"
-                      required
-                      value={device.count}
-                      onChange={(e) => updateDevice(index, "count", e.target.value)}
-                      className="mt-1 w-full rounded-lg border border-[#E2E8F0] bg-white px-2.5 py-2 text-sm"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-medium text-slate-600">
-                      Güç (W)
-                    </label>
-                    <input
-                      type="number"
-                      min="1"
-                      max="10000"
-                      required
-                      value={device.watt}
-                      onChange={(e) => updateDevice(index, "watt", e.target.value)}
-                      className="mt-1 w-full rounded-lg border border-[#E2E8F0] bg-white px-2.5 py-2 text-sm"
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-xs font-medium text-slate-600">
-                      Saat/Gün
-                    </label>
-                    <input
-                      type="number"
-                      step="0.5"
-                      min="0.1"
-                      max="24"
-                      required
-                      value={device.daily_hours}
-                      onChange={(e) =>
-                        updateDevice(index, "daily_hours", e.target.value)
-                      }
-                      className="mt-1 w-full rounded-lg border border-[#E2E8F0] bg-white px-2.5 py-2 text-sm"
-                    />
-                  </div>
-                </div>
-                <div className="flex justify-end sm:col-span-1">
-                  <button
-                    type="button"
-                    onClick={() => removeDevice(index)}
-                    aria-label="Cihazı kaldır"
-                    className="inline-flex items-center justify-center rounded-lg border border-red-200 bg-white p-2 text-[#DC2626] hover:bg-red-50 cursor-pointer"
-                  >
-                    <Trash2 className="h-4 w-4" />
-                  </button>
-                </div>
-              </div>
-            ))}
-          </div>
-        )}
-      </section>
+      <DeviceListEditor devices={digitalDevices} onChange={setDigitalDevices} />
 
       {/* 5. Gerçek Aylık Tüketim */}
-      <section className="rounded-2xl border border-[#E2E8F0] bg-white p-5 sm:p-6">
-        <div className="flex items-center gap-2 text-[#0F172A]">
-          <Gauge className="h-5 w-5 text-[#059669]" />
+      <section className="rounded-2xl border border-line bg-white p-5 sm:p-6">
+        <div className="flex items-center gap-2 text-navy">
+          <Gauge className="h-5 w-5 text-eco" />
           <h2 className="text-base font-bold">Gerçek Sayaç / Fatura Tüketimi</h2>
         </div>
 
         {isLegacyConsumption && (
-          <p className="mt-3 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-[#92400E]">
+          <p className="mt-3 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-warn-dark">
             Bu sınıf için daha önce yalnızca toplam tüketim girilmişti (
             {data.actualMonthlyEnergyKwh} kWh/ay). Isıtma ve elektrik sapmasını ayrı
             görebilmek için faturalarınızdaki değerleri aşağıya ayrı ayrı girin.
@@ -753,7 +607,7 @@ export function ClassroomForm({ mode, initialData }: ClassroomFormProps) {
           <div>
             <label
               htmlFor="actualMonthlyElectricKwh"
-              className="block text-sm font-medium text-[#0F172A]"
+              className="block text-sm font-medium text-navy"
             >
               Aylık Elektrik Tüketimi (kWh)
             </label>
@@ -779,7 +633,7 @@ export function ClassroomForm({ mode, initialData }: ClassroomFormProps) {
             <div>
               <label
                 htmlFor="actualMonthlyFuelAmount"
-                className="block text-sm font-medium text-[#0F172A]"
+                className="block text-sm font-medium text-navy"
               >
                 Aylık {fuel.label} Tüketimi ({fuel.unit})
               </label>
@@ -819,7 +673,7 @@ export function ClassroomForm({ mode, initialData }: ClassroomFormProps) {
             type="button"
             onClick={handleDelete}
             disabled={deleting}
-            className="inline-flex items-center justify-center gap-2 rounded-xl border border-red-200 bg-red-50 px-5 py-3 text-sm font-semibold text-[#DC2626] hover:bg-red-100 disabled:opacity-50 cursor-pointer"
+            className="inline-flex items-center justify-center gap-2 rounded-xl border border-red-200 bg-red-50 px-5 py-3 text-sm font-semibold text-danger hover:bg-red-100 disabled:opacity-50 cursor-pointer"
           >
             <Trash2 className="h-4 w-4" />
             {deleting ? "Siliniyor..." : "Sınıfı Sil"}
@@ -831,7 +685,7 @@ export function ClassroomForm({ mode, initialData }: ClassroomFormProps) {
         <button
           type="submit"
           disabled={saving}
-          className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#059669] px-6 py-3 text-sm font-semibold text-white shadow-sm hover:bg-[#047857] transition-colors disabled:opacity-60 cursor-pointer"
+          className="inline-flex items-center justify-center gap-2 rounded-xl bg-eco px-6 py-3 text-sm font-semibold text-white shadow-sm hover:bg-eco-dark transition-colors disabled:opacity-60 cursor-pointer"
         >
           <Save className="h-4 w-4" />
           {saving

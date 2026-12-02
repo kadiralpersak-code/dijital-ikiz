@@ -9,30 +9,30 @@ export function CostAnalysisCard({ comparison }: { comparison: WhatIfComparisonR
   const { cost } = comparison;
 
   return (
-    <div className="rounded-2xl border border-[#E2E8F0] bg-white p-4 sm:p-5">
+    <div className="rounded-2xl border border-line bg-white p-4 sm:p-5">
       <div className="flex items-center gap-2">
-        <Wallet className="h-5 w-5 text-[#D97706]" />
-        <h3 className="text-sm font-bold text-[#0F172A]">Maliyet ve Geri Ödeme Analizi</h3>
+        <Wallet className="h-5 w-5 text-warn" />
+        <h3 className="text-sm font-bold text-navy">Maliyet ve Geri Ödeme Analizi</h3>
       </div>
 
       <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
         <div>
           <p className="text-xs text-slate-500">Aylık enerji maliyeti</p>
-          <p className="text-base font-bold text-[#0F172A]">{tl(cost.baselineMonthlyTl)}</p>
+          <p className="text-base font-bold text-navy">{tl(cost.baselineMonthlyTl)}</p>
         </div>
         <div>
           <p className="text-xs text-slate-500">Eğitim yılı maliyeti</p>
-          <p className="text-base font-bold text-[#0F172A]">{tl(cost.baselineSeasonTl)}</p>
+          <p className="text-base font-bold text-navy">{tl(cost.baselineSeasonTl)}</p>
         </div>
         {comparison.hasWhatIf && (
           <>
             <div>
               <p className="text-xs text-slate-500">Yıllık tasarruf</p>
-              <p className="text-base font-bold text-[#059669]">{tl(cost.annualSavedTl)}</p>
+              <p className="text-base font-bold text-eco">{tl(cost.annualSavedTl)}</p>
             </div>
             <div>
               <p className="text-xs text-slate-500">Geri ödeme süresi</p>
-              <p className="text-base font-bold text-[#0F172A]">
+              <p className="text-base font-bold text-navy">
                 {cost.investmentTl === 0
                   ? "Yatırımsız"
                   : cost.paybackYears === null

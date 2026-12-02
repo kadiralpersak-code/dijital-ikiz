@@ -15,6 +15,7 @@ import {
 } from "recharts";
 import type { WhatIfComparisonResult } from "@/lib/energyEngine";
 import { INTERNAL_HEAT_GAIN_UTILIZATION } from "@/lib/constants";
+import { fmt } from "@/lib/format";
 
 interface SimulationChartsProps {
   comparison: WhatIfComparisonResult;
@@ -115,8 +116,8 @@ export function SimulationCharts({ comparison }: SimulationChartsProps) {
   return (
     <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
       {/* 1. Isı Kaybı Dağılımı Pasta Grafiği */}
-      <div className="rounded-2xl border border-[#E2E8F0] bg-white p-5">
-        <h3 className="text-sm font-bold text-[#0F172A]">
+      <div className="rounded-2xl border border-line bg-white p-5">
+        <h3 className="text-sm font-bold text-navy">
           Isı Kaybı Dağılımı (Watt)
         </h3>
         <p className="mt-0.5 text-xs text-slate-500">
@@ -149,7 +150,7 @@ export function SimulationCharts({ comparison }: SimulationChartsProps) {
                   ))}
                 </Pie>
                 <Tooltip
-                  formatter={(value) => [`${Number(value).toFixed(1)} W`, "Isı Kaybı"]}
+                  formatter={(value) => [`${fmt(Number(value), 1)} W`, "Isı Kaybı"]}
                 />
                 <Legend
                   wrapperStyle={{ fontSize: "12px" }}
@@ -162,8 +163,8 @@ export function SimulationCharts({ comparison }: SimulationChartsProps) {
       </div>
 
       {/* 2. Senaryo Karşılaştırma Bar Grafiği */}
-      <div className="rounded-2xl border border-[#E2E8F0] bg-white p-5">
-        <h3 className="text-sm font-bold text-[#0F172A]">
+      <div className="rounded-2xl border border-line bg-white p-5">
+        <h3 className="text-sm font-bold text-navy">
           {comparison.hasWhatIf
             ? `Mevcut Durum vs. ${comparison.scenarioLabel} (kWh/ay)`
             : "Aylık Teorik Enerji Dağılımı (kWh/ay)"}
@@ -182,7 +183,7 @@ export function SimulationCharts({ comparison }: SimulationChartsProps) {
               <XAxis dataKey="name" tick={{ fontSize: 12, fill: "#0F172A" }} />
               <YAxis tick={{ fontSize: 12, fill: "#64748B" }} />
               <Tooltip
-                formatter={(value) => [`${Number(value).toFixed(1)} kWh`, ""]}
+                formatter={(value) => [`${fmt(Number(value), 1)} kWh`, ""]}
               />
               <Legend wrapperStyle={{ fontSize: "12px" }} />
               <Bar
@@ -203,8 +204,8 @@ export function SimulationCharts({ comparison }: SimulationChartsProps) {
       </div>
 
       {/* 3. Gerçek Fatura vs Teorik Model */}
-      <div className="rounded-2xl border border-[#E2E8F0] bg-white p-5 lg:col-span-2">
-        <h3 className="text-sm font-bold text-[#0F172A]">
+      <div className="rounded-2xl border border-line bg-white p-5 lg:col-span-2">
+        <h3 className="text-sm font-bold text-navy">
           Gerçek Fatura vs. Teorik Dijital İkiz Karşılaştırması (kWh/ay)
         </h3>
         <p className="mt-0.5 text-xs text-slate-500">
@@ -221,7 +222,7 @@ export function SimulationCharts({ comparison }: SimulationChartsProps) {
               <XAxis dataKey="name" tick={{ fontSize: 12, fill: "#0F172A" }} />
               <YAxis tick={{ fontSize: 12, fill: "#64748B" }} />
               <Tooltip
-                formatter={(value) => [`${Number(value).toFixed(1)} kWh/ay`, "Toplam"]}
+                formatter={(value) => [`${fmt(Number(value), 1)} kWh/ay`, "Toplam"]}
               />
               <Bar dataKey="kWh" name="Toplam Enerji (kWh/ay)" radius={[8, 8, 0, 0]}>
                 {actualVsTheoryData.map((entry, idx) => (
@@ -243,8 +244,8 @@ export function SimulationCharts({ comparison }: SimulationChartsProps) {
       </div>
 
       {/* 4. Isı Dengesi */}
-      <div className="rounded-2xl border border-[#E2E8F0] bg-white p-5 lg:col-span-2">
-        <h3 className="text-sm font-bold text-[#0F172A]">Isı Dengesi (W)</h3>
+      <div className="rounded-2xl border border-line bg-white p-5 lg:col-span-2">
+        <h3 className="text-sm font-bold text-navy">Isı Dengesi (W)</h3>
         <p className="mt-0.5 text-xs text-slate-500">
           Enerjinin korunumu: sınıftan kaçan ısı, öğrenciler, cihazlar, güneş ve ısıtıcı
           tarafından karşılanır. İki çubuk eşitse sıcaklık sabit kalır.
@@ -264,7 +265,7 @@ export function SimulationCharts({ comparison }: SimulationChartsProps) {
                 width={80}
                 tick={{ fontSize: 12, fill: "#0F172A" }}
               />
-              <Tooltip formatter={(value) => [`${Number(value).toFixed(0)} W`, ""]} />
+              <Tooltip formatter={(value) => [`${fmt(Number(value), 0)} W`, ""]} />
               <Legend wrapperStyle={{ fontSize: "11px" }} />
               {balanceKeys.map((k) => (
                 <Bar key={k.key} dataKey={k.key} stackId="denge" fill={k.color} />
@@ -275,8 +276,8 @@ export function SimulationCharts({ comparison }: SimulationChartsProps) {
       </div>
 
       {/* 5. Eğitim Yılı Aylık Tahmin */}
-      <div className="rounded-2xl border border-[#E2E8F0] bg-white p-5 lg:col-span-2">
-        <h3 className="text-sm font-bold text-[#0F172A]">
+      <div className="rounded-2xl border border-line bg-white p-5 lg:col-span-2">
+        <h3 className="text-sm font-bold text-navy">
           Eğitim Yılı Boyunca Aylık Tüketim (kWh)
         </h3>
         <p className="mt-0.5 text-xs text-slate-500">
@@ -289,7 +290,7 @@ export function SimulationCharts({ comparison }: SimulationChartsProps) {
               <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
               <XAxis dataKey="name" tick={{ fontSize: 11, fill: "#0F172A" }} />
               <YAxis tick={{ fontSize: 12, fill: "#64748B" }} />
-              <Tooltip formatter={(value) => [`${Number(value).toFixed(1)} kWh`, ""]} />
+              <Tooltip formatter={(value) => [`${fmt(Number(value), 1)} kWh`, ""]} />
               <Legend wrapperStyle={{ fontSize: "12px" }} />
               <Bar dataKey="Isıtma" name="Isıtma" stackId="mevcut" fill="#D97706" />
               <Bar

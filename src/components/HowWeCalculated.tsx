@@ -108,10 +108,10 @@ export function HowWeCalculated({ result }: { result: EnergyCalculationResult })
   const steps = buildSteps(result);
 
   return (
-    <details className="group rounded-2xl border border-[#E2E8F0] bg-white p-4 sm:p-5">
+    <details className="group rounded-2xl border border-line bg-white p-4 sm:p-5">
       <summary className="flex cursor-pointer list-none items-center justify-between gap-2">
-        <span className="flex items-center gap-2 text-sm font-bold text-[#0F172A]">
-          <BookOpen className="h-5 w-5 text-[#059669]" />
+        <span className="flex items-center gap-2 text-sm font-bold text-navy">
+          <BookOpen className="h-5 w-5 text-eco" />
           Nasıl Hesapladık? (adım adım formüller)
         </span>
         <ChevronDown className="h-4 w-4 shrink-0 transition-transform group-open:rotate-180" />
@@ -119,12 +119,12 @@ export function HowWeCalculated({ result }: { result: EnergyCalculationResult })
 
       <ol className="mt-4 space-y-3">
         {steps.map((step) => (
-          <li key={step.title} className="rounded-xl border border-[#E2E8F0] bg-slate-50/60 p-3.5">
-            <p className="text-sm font-semibold text-[#0F172A]">{step.title}</p>
-            <p className="mt-1 font-mono text-xs text-[#7C3AED]">{step.formula}</p>
+          <li key={step.title} className="rounded-xl border border-line bg-slate-50/60 p-3.5">
+            <p className="text-sm font-semibold text-navy">{step.title}</p>
+            <p className="mt-1 font-mono text-xs text-insulation">{step.formula}</p>
             <p className="mt-1 break-words font-mono text-xs text-slate-800">{step.calculation}</p>
             <p className="mt-1.5 text-xs text-slate-600">
-              <span className="font-semibold text-[#059669]">Neden önemli? </span>
+              <span className="font-semibold text-eco">Neden önemli? </span>
               {step.why}
             </p>
           </li>

@@ -46,12 +46,12 @@ function LoginFormContent() {
 
   return (
     <div className="mx-auto flex min-h-[calc(100vh-11rem)] max-w-md flex-col justify-center px-4 py-10">
-      <div className="rounded-2xl border border-[#E2E8F0] bg-white p-6 shadow-xs sm:p-8">
+      <div className="rounded-2xl border border-line bg-white p-6 shadow-xs sm:p-8">
         <div className="text-center">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-emerald-50 text-[#059669]">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-emerald-50 text-eco">
             <Leaf className="h-6 w-6" />
           </div>
-          <h1 className="mt-4 text-2xl font-bold text-[#0F172A]">Giriş Yap</h1>
+          <h1 className="mt-4 text-2xl font-bold text-navy">Giriş Yap</h1>
           <p className="mt-1.5 text-sm text-slate-600">
             EkoSınıf İkiz hesabınızla sınıflarınıza ve simülasyonlarınıza erişin.
           </p>
@@ -60,7 +60,7 @@ function LoginFormContent() {
         {error && (
           <div
             role="alert"
-            className="mt-5 flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50 p-3.5 text-sm text-[#DC2626]"
+            className="mt-5 flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50 p-3.5 text-sm text-danger"
           >
             <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
             <span>{error}</span>
@@ -71,7 +71,7 @@ function LoginFormContent() {
           <div>
             <label
               htmlFor="email"
-              className="block text-sm font-medium text-[#0F172A]"
+              className="block text-sm font-medium text-navy"
             >
               E-posta Adresi
             </label>
@@ -84,14 +84,14 @@ function LoginFormContent() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="ogretmen@okul.k12.tr"
-              className="mt-1.5 w-full rounded-xl border border-[#E2E8F0] bg-white px-3.5 py-2.5 text-sm text-[#0F172A] placeholder:text-slate-400 focus:border-[#059669] focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+              className="mt-1.5 w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm text-navy placeholder:text-slate-400 focus:border-eco focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
             />
           </div>
 
           <div>
             <label
               htmlFor="password"
-              className="block text-sm font-medium text-[#0F172A]"
+              className="block text-sm font-medium text-navy"
             >
               Şifre
             </label>
@@ -104,14 +104,14 @@ function LoginFormContent() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="••••••"
-              className="mt-1.5 w-full rounded-xl border border-[#E2E8F0] bg-white px-3.5 py-2.5 text-sm text-[#0F172A] placeholder:text-slate-400 focus:border-[#059669] focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+              className="mt-1.5 w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm text-navy placeholder:text-slate-400 focus:border-eco focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
             />
           </div>
 
           <button
             type="submit"
             disabled={loading}
-            className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl bg-[#059669] px-4 py-3 text-sm font-semibold text-white shadow-sm hover:bg-[#047857] transition-colors disabled:opacity-60 cursor-pointer"
+            className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl bg-eco px-4 py-3 text-sm font-semibold text-white shadow-sm hover:bg-eco-dark transition-colors disabled:opacity-60 cursor-pointer"
           >
             <LogIn className="h-4 w-4" />
             {loading ? "Giriş yapılıyor..." : "Giriş Yap"}
@@ -122,7 +122,7 @@ function LoginFormContent() {
           Henüz hesabınız yok mu?{" "}
           <Link
             href="/kayit"
-            className="font-semibold text-[#059669] hover:underline"
+            className="font-semibold text-eco hover:underline"
           >
             Kayıt Ol
           </Link>

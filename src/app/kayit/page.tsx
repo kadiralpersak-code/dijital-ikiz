@@ -48,12 +48,12 @@ export default function KayitPage() {
 
   return (
     <div className="mx-auto flex min-h-[calc(100vh-11rem)] max-w-md flex-col justify-center px-4 py-10">
-      <div className="rounded-2xl border border-[#E2E8F0] bg-white p-6 shadow-xs sm:p-8">
+      <div className="rounded-2xl border border-line bg-white p-6 shadow-xs sm:p-8">
         <div className="text-center">
-          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-emerald-50 text-[#059669]">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-emerald-50 text-eco">
             <Leaf className="h-6 w-6" />
           </div>
-          <h1 className="mt-4 text-2xl font-bold text-[#0F172A]">Kayıt Ol</h1>
+          <h1 className="mt-4 text-2xl font-bold text-navy">Kayıt Ol</h1>
           <p className="mt-1.5 text-sm text-slate-600">
             Sınıfınızın dijital ikizini oluşturmak için ücretsiz hesap açın.
           </p>
@@ -62,7 +62,7 @@ export default function KayitPage() {
         {error && (
           <div
             role="alert"
-            className="mt-5 flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50 p-3.5 text-sm text-[#DC2626]"
+            className="mt-5 flex items-start gap-2.5 rounded-xl border border-red-200 bg-red-50 p-3.5 text-sm text-danger"
           >
             <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
             <span>{error}</span>
@@ -73,7 +73,7 @@ export default function KayitPage() {
           <div>
             <label
               htmlFor="fullName"
-              className="block text-sm font-medium text-[#0F172A]"
+              className="block text-sm font-medium text-navy"
             >
               Ad Soyad
             </label>
@@ -87,14 +87,14 @@ export default function KayitPage() {
               value={fullName}
               onChange={(e) => setFullName(e.target.value)}
               placeholder="Örn: Ayşe Yılmaz"
-              className="mt-1.5 w-full rounded-xl border border-[#E2E8F0] bg-white px-3.5 py-2.5 text-sm text-[#0F172A] placeholder:text-slate-400 focus:border-[#059669] focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+              className="mt-1.5 w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm text-navy placeholder:text-slate-400 focus:border-eco focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
             />
           </div>
 
           <div>
             <label
               htmlFor="email"
-              className="block text-sm font-medium text-[#0F172A]"
+              className="block text-sm font-medium text-navy"
             >
               E-posta Adresi
             </label>
@@ -107,14 +107,14 @@ export default function KayitPage() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="ogretmen@okul.k12.tr"
-              className="mt-1.5 w-full rounded-xl border border-[#E2E8F0] bg-white px-3.5 py-2.5 text-sm text-[#0F172A] placeholder:text-slate-400 focus:border-[#059669] focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+              className="mt-1.5 w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm text-navy placeholder:text-slate-400 focus:border-eco focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
             />
           </div>
 
           <div>
             <label
               htmlFor="password"
-              className="block text-sm font-medium text-[#0F172A]"
+              className="block text-sm font-medium text-navy"
             >
               Şifre
             </label>
@@ -128,7 +128,7 @@ export default function KayitPage() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="En az 8 karakter"
-              className="mt-1.5 w-full rounded-xl border border-[#E2E8F0] bg-white px-3.5 py-2.5 text-sm text-[#0F172A] placeholder:text-slate-400 focus:border-[#059669] focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
+              className="mt-1.5 w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm text-navy placeholder:text-slate-400 focus:border-eco focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
             />
             <p className="mt-1 text-xs text-slate-500">
               Şifreniz en az 8 karakter olmalı; güvenli şekilde şifrelenerek saklanır.
@@ -138,7 +138,7 @@ export default function KayitPage() {
           <button
             type="submit"
             disabled={loading}
-            className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl bg-[#059669] px-4 py-3 text-sm font-semibold text-white shadow-sm hover:bg-[#047857] transition-colors disabled:opacity-60 cursor-pointer"
+            className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl bg-eco px-4 py-3 text-sm font-semibold text-white shadow-sm hover:bg-eco-dark transition-colors disabled:opacity-60 cursor-pointer"
           >
             <UserPlus className="h-4 w-4" />
             {loading ? "Hesap oluşturuluyor..." : "Hesap Oluştur"}
@@ -149,7 +149,7 @@ export default function KayitPage() {
           Zaten hesabınız var mı?{" "}
           <Link
             href="/giris"
-            className="font-semibold text-[#059669] hover:underline"
+            className="font-semibold text-eco hover:underline"
           >
             Giriş Yap
           </Link>

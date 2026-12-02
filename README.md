@@ -1,78 +1,132 @@
 # EkoSınıf İkiz — Okul Enerji ve Isı Kaybı Dijital İkiz Platformu
 
-**EkoSınıf İkiz**, öğretmen ve öğrencilerin kendi sınıflarının fiziksel özelliklerini modelleyerek ısı kayıplarını, elektrik tüketimini, karbon ayak izini (`kg CO₂`) ve gerçek fatura/sayaç tüketimi ile teorik model arasındaki sapmaları analiz edebilecekleri **%100 Türkçe**, mobil öncelikli bir dijital ikiz platformudur.
+**Canlı adres:** _(Vercel adresinizi buraya ekleyin, ör. `https://proje-adi.vercel.app`)_
 
-## Temel Özellikler
+EkoSınıf İkiz, öğretmen ve öğrencilerin kendi sınıflarının **dijital ikizini** oluşturduğu, %100 Türkçe ve mobil uyumlu bir web uygulamasıdır. Sınıfın pencereleri, duvar yalıtımı, ısınma sistemi, lambaları, cihazları ve öğrenci sayısı girilir. Uygulama ısı kayıplarını, aylık enerji tüketimini, karbon ayak izini ve TL maliyetini fizik formülleriyle hesaplar, sonucu okulun **gerçek faturasıyla** karşılaştırır ve "Ne olurdu?" senaryolarıyla tasarruf potansiyelini gösterir.
 
-- **Güvenli Kimlik Doğrulama:** E-posta + şifre (`bcryptjs` hash), `jose` JWT ile HTTP-Only oturum çerezi ve `src/middleware.ts` üzerinden korumalı rota yönetimi (`/panel`, `/siniflar`, `/simulasyon`).
-- **Dijital İkiz Sınıf Yönetimi:** Sınıf alanı, tavan yüksekliği, pencere sayısı/alanı, cam türü (Tek Cam, Çift Cam, Isıcam), ısınma stili (Doğalgaz Kazan, Kömür, Isı Pompası/Klima, Elektrikli Isıtıcı), aydınlatma (Floresan/LED), dinamik dijital cihaz listesi ve gerçek aylık fatura tüketimi.
-- **Tek Tıkla Örnek Sınıf:** Yeni kullanıcılar panelden tek tıkla **"10-A Fen Sınıfı"** dijital ikizini oluşturarak platformu hemen deneyebilir.
-- **Deterministik Fiziksel Hesaplama Motoru (`src/lib/energyEngine.ts`):**
-  - Pencere ve dış duvar iletim ısı kaybı (`W`)
-  - Havalandırma / sızıntı ısı kaybı (`W`)
-  - Lamba ve dijital cihazlardan iç ısı kazancı (`W`)
-  - Aylık net ısıtma ve elektrik tüketimi (`kWh/ay`)
-  - Aylık ve eğitim yılı (9 ay) karbon ayak izi (`kg CO₂`)
-  - Gerçek fatura vs. teorik model sapma yüzdesi ve otomatik Türkçe tanı mesajı
-- **"Ne Olurdu?" (What-If) Senaryoları:** Tek tıkla camları Isıcam'a, lambaları LED'e çevirme veya hedef sıcaklığı `2 °C` düşürme; Recharts ile yan yana karşılaştırma ve ısı kaybı dağılım grafikleri.
-- **Adil Kullanım Kotası (`usage_logs`):** Her kullanıcı için son 24 saatte maksimum **5 simülasyon** hakkı. Limit dolduğunda sunucu `429 Too Many Requests` döner. Geçmiş simülasyonlar silinse dahi `usage_logs` korunduğu için kota iadesi yapılmaz.
+## Kimin için?
 
-## Teknoloji Yığını
+- **Fen Bilimleri, Fizik, Coğrafya ve STEM öğretmenleri:** Isı, enerji ve sürdürülebilirlik konularını soyut örnekler yerine öğrencinin oturduğu sınıfın verisiyle işlemek için.
+- **Öğrenciler (ortaokul ve lise):** Kendi sınıflarını ölçüp modelleyerek proje tabanlı öğrenme yapmak için.
+- **Okul yöneticileri ve eko-okul kulüpleri:** Hangi iyileştirmenin (fitil, LED, ısıcam, mantolama) okula kaç yılda geri döneceğini görmek için.
+
+## Eğitsel hedef
+
+**Hedeflenen problem:** Öğrenciler ısı iletimi, enerji dönüşümü ve verim konularını formül olarak ezberler, ancak bunları gündelik hayatla ilişkilendiremez. Okulların enerji faturası da öğrenciye görünmez bir sayıdır.
+
+**Öğrenme çıktıları.** Uygulamayı kullanan öğrenci:
+
+1. Isının sıcaktan soğuğa aktığını ve kaybın sıcaklık farkıyla doğru orantılı olduğunu (Q = U·A·ΔT) kendi sınıfının verisiyle açıklar.
+2. Malzemenin yalıtım özelliğini (U değeri) karşılaştırır: tek cam, çift cam ve ısıcam arasındaki farkı sayısal olarak yorumlar.
+3. Enerjinin korunumunu ısı dengesi üzerinden kavrar: kaçan ısı öğrenciler, güneş, cihazlar ve ısıtıcı tarafından karşılanır.
+4. Güç (W) ile enerji (kWh) arasındaki farkı ve verimin anlamını açıklar.
+5. Teorik model ile gerçek ölçüm (fatura) arasındaki sapmayı yorumlar ve olası nedenler hakkında hipotez kurar.
+6. Enerji tasarrufu önlemlerini kWh, CO₂ ve TL geri ödeme süresi açısından karşılaştırarak veriye dayalı karar verir.
+
+Her simülasyonun altındaki **"Nasıl Hesapladık?"** paneli, bu adımların her birini formül, öğrencinin kendi sayıları ve "Neden önemli?" açıklamasıyla gösterir.
+
+## Nasıl kullanılır?
+
+1. **Kayıt olun** (e-posta + en az 8 karakterli şifre) ve giriş yapın.
+2. **Panelde** "Örnek Sınıf Ekle" ile hazır *10-A Fen Sınıfı* ikizini oluşturun ya da **"Yeni Sınıf Ekle"** ile kendi sınıfınızı girin:
+   - boyutlar, pencere sayısı/alanı, cam türü,
+   - iklim bölgesi, kat konumu, pencerelerin baktığı yön, duvar yalıtımı,
+   - ısınma sistemi, günlük ısıtma süresi, öğrenci sayısı, lambalar ve dijital cihazlar,
+   - faturadaki aylık elektrik (kWh) ve doğalgaz (m³) / kömür (kg) tüketimi.
+3. **Sınıf sayfasında** aylık faturaları girin. Grafik, her ay gerçek tüketim ile modelin tahminini yan yana gösterir.
+4. **Simülasyon ekranında** dış sıcaklığı girin (ya da bölge ortalamasından ay seçin), istediğiniz iyileştirmeleri işaretleyip **"Simülasyonu Çalıştır"**a basın.
+5. Sonuçlarda sapma tanısını, ısı kaybı dağılımını, ısı dengesini, eğitim yılı tahminini, maliyet/geri ödeme analizini ve adım adım formülleri inceleyin.
+6. Geçmiş simülasyonları **CSV** olarak indirin veya raporu **yazdırın / PDF** olarak kaydedin.
+
+## Özellikler
+
+- **Kimlik doğrulama:** `bcryptjs` ile şifre hash'leme, `jose` JWT ile HTTP-Only oturum çerezi, `src/middleware.ts` ile korumalı sayfalar (`/panel`, `/siniflar`, `/simulasyon`). Giriş yapmayan kullanıcı giriş sayfasına yönlendirilir.
+- **Dijital ikiz sınıf modeli:** Geometri, cam türü, yalıtım, kat konumu, cephe yönü, iklim bölgesi, ısınma sistemi, aydınlatma, cihazlar ve öğrenci sayısı.
+- **Fizik motoru (`src/lib/energyEngine.ts`):** Pencere, duvar, çatı ve döşeme iletim kayıpları; doğrama sızıntısı ve öğrenci taze hava ihtiyacı; öğrenci, cihaz ve güneş kazançları; sistem ve dağıtım verimi; cihazların bekleme tüketimi; TS 825 iklim bölgesine göre Eylül–Haziran aylık sezon tahmini.
+- **Sapma analizi:** Gerçek fatura ile model karşılaştırılır. Isıtma ve elektrik sapması ayrı raporlanır, Türkçe tanı mesajı üretilir.
+- **"Ne Olurdu?" senaryoları:** Isıcam, LED, mantolama, pencere fitili, ısı pompası, hareket sensörü, bekleme modunu kapatma ve 0–4 °C termostat düşürme.
+- **Maliyet ve geri ödeme:** Düzenlenebilir birim fiyatlarla aylık ve yıllık TL maliyet, yatırım kalemleri ve geri ödeme süresi.
+- **Fatura geçmişi:** Aylık faturalar ile modelin aynı ay tahmini grafikte karşılaştırılır.
+- **Grafikler (Recharts):** Isı kaybı dağılımı, ısı dengesi, senaryo karşılaştırma, gerçek–teorik kıyas, eğitim yılı aylık tüketim.
+
+## Kullanım kotası
+
+- Her kullanıcının **kayan 24 saatlik pencerede 5 simülasyon** hakkı vardır (`usage_logs` tablosu).
+- Kalan hak panelde ve simülasyon ekranında ilerleme çubuğuyla gösterilir. Limit dolunca buton kilitlenir ve Türkçe uyarı ile yenilenme bilgisi verilir. Sunucu `429 Too Many Requests` döner.
+- Kota kontrolü **sunucuda**, kullanıcıya özel bir PostgreSQL kilidiyle (advisory lock) aynı transaction içinde yapılır. Aynı anda gönderilen isteklerle limit aşılamaz.
+- Simülasyon kaydı silinse de kota iade edilmez. Geçmiş kayıtları incelemek ve fatura girmek hak harcamaz.
+
+## Güvenlik
+
+- Kodda ve depoda gizli anahtar yoktur. `DATABASE_URL` ve `AUTH_SECRET` yalnızca `.env.local` (yerel) ve Vercel ortam değişkenlerinde tutulur. Tüm veritabanı işlemleri sunucu tarafındaki Route Handler'larda yapılır.
+- Çıkış yapıldığında oturum sunucuda iptal edilir (`tokenVersion`). Kopyalanmış eski çerezler de geçersiz olur.
+- Kaba kuvvet koruması: 15 dakikada e-posta başına 5, IP başına 20 hatalı giriş denemesinden sonra geçici kilit. Aynı IP'den saatte en fazla 5 kayıt.
+- CSRF için Origin kontrolü, açık yönlendirme koruması, CSP/HSTS ve diğer güvenlik başlıkları.
+
+## Model varsayımları
+
+| Parametre | Değer |
+|---|---|
+| Ders günü / ay | 22 gün |
+| Günlük ders süresi | 7 saat |
+| Öğrenci duyulur ısısı | 70 W |
+| Öğrenci başına taze hava | 18 m³/h (≈5 l/s) |
+| Cam U değeri (tek / çift / ısıcam) | 5,2 / 2,8 / 1,4 W/m²K |
+| Duvar U değeri (yalıtımsız / standart / mantolu) | 1,4 / 0,6 / 0,35 W/m²K |
+| Doğalgaz / kömür enerji karşılığı | 10,64 kWh/m³ / 5,0 kWh/kg |
+| Emisyon (doğalgaz / kömür / elektrik) | 0,20 / 0,34 / 0,44 kg CO₂/kWh |
+| İklim bölgeleri | TS 825'in 4 derece-gün bölgesi; aylık ortalama sıcaklıklar temsilî ilin yaklaşık uzun yıllar değerleridir |
+
+Model, sınıf ölçeğinde sadeleştirilmiş bir kararlı hâl hesabıdır. Isıl kütle, rüzgâr ve gün içi sıcaklık değişimi ihmal edilmiştir. Amaç kesin mühendislik hesabı değil, büyüklük mertebesini ve neden-sonuç ilişkisini öğretmektir.
+
+## Teknoloji yığını
 
 - **Framework:** Next.js 15 (App Router, TypeScript)
-- **Stil & Görselleştirme:** Tailwind CSS v4, Lucide Icons, Recharts
-- **Veritabanı & ORM:** Neon Postgres + Prisma ORM
-- **Kimlik Doğrulama & Doğrulama:** `bcryptjs`, `jose`, `zod`
-- **Test:** Vitest
+- **Stil ve görselleştirme:** Tailwind CSS v4 (marka token'ları `src/app/globals.css` içinde), Lucide ikonları, Recharts
+- **Veritabanı:** Neon Postgres + Prisma ORM
+- **Kimlik doğrulama ve doğrulama:** `bcryptjs`, `jose`, `zod`
+- **Test ve kalite:** Vitest, ESLint, GitHub Actions (CI)
 
-## Kurulum ve Yerel Çalıştırma
+## Kurulum ve yerel çalıştırma
 
-### 1. Bağımlılıkları Yükleyin
 ```bash
 npm install
+cp .env.example .env.local   # DATABASE_URL ve en az 32 karakterlik AUTH_SECRET girin
+npm run db:push              # tabloları oluşturur (Prisma .env.local'i okumaz; aşağıya bakın)
+npm run dev                  # http://localhost:3000
 ```
 
-### 2. Ortam Değişkenlerini Ayarlayın
-`.env.example` dosyasını `.env.local` olarak kopyalayın ve Neon Postgres bağlantı adresiniz ile güçlü bir `AUTH_SECRET` girin:
+> Prisma CLI yalnızca `.env` dosyasını okur. `db:push` için değişkenleri kabuğa yükleyin: `set -a && source .env.local && set +a && npm run db:push`
+
+## Test ve derleme
 
 ```bash
-cp .env.example .env.local
+npm test            # fizik motoru, kota, doğrulama, güvenlik ve API testleri
+npm run lint        # ESLint
+npx tsc --noEmit    # TypeScript tip kontrolü
+npm run build       # production derlemesi
 ```
 
-```env
-DATABASE_URL="postgresql://KULLANICI:SIFRE@EP-ORNEK.eu-central-1.aws.neon.tech/neondb?sslmode=require"
-AUTH_SECRET="en-az-32-karakter-uzunlugunda-rastgele-gizli-anahtar"
-```
+Her push'ta GitHub Actions bu adımları otomatik çalıştırır (`.github/workflows/ci.yml`).
 
-> **Güvenlik Notu:** `.env.local` dosyası `.gitignore` içindedir; hiçbir gizli anahtar koda veya Git deposuna eklenmez.
+## Vercel'de yayınlama
 
-### 3. Veritabanı Tablolarını Oluşturun
-```bash
-npm run db:push
-```
+1. Depoyu GitHub'a push edin ve Vercel'de **Add New Project** ile bağlayın.
+2. **Environment Variables** bölümüne `DATABASE_URL` (Neon) ve `AUTH_SECRET` (en az 32 karakter) ekleyin.
+3. **Deploy**. Derleme komutu `prisma generate && next build` çalıştırır.
+4. Şema değiştiyse deploy öncesinde `npm run db:push` ile Neon tablolarını güncelleyin.
 
-### 4. Geliştirme Sunucusunu Başlatın
-```bash
-npm run dev
-```
-Uygulama `http://localhost:3000` adresinde çalışacaktır.
+## İterasyon geçmişi
 
-## Test ve Derleme Komutları
-
-```bash
-# Birim testlerini çalıştır (fizik motoru ve 24 saatlik kota)
-npm test
-
-# TypeScript tip kontrolü
-npx tsc --noEmit
-
-# Production derlemesi
-npm run build
-```
-
-## Vercel Üzerinde Yayınlama
-
-1. Projeyi GitHub deponuza push edin.
-2. Vercel panelinde **Add New Project** ile deponuzu bağlayın.
-3. **Environment Variables** bölümüne `DATABASE_URL` (Neon Postgres URI) ve `AUTH_SECRET` değerlerini ekleyin.
-4. **Deploy** butonuna tıklayın. `npm run build` komutu otomatik olarak `prisma generate && next build` çalıştırır.
+| # | İterasyon | Öne çıkanlar |
+|---|---|---|
+| 1 | Proje iskeleti ve kimlik doğrulama | Prisma şeması, kayıt/giriş, JWT oturum, korumalı rotalar |
+| 2 | Dijital ikiz ve fizik motoru | Sınıf yönetimi, ısı kaybı hesabı, örnek sınıf |
+| 3 | Kota ve simülasyon ekranı | 24 saatlik kota, What-If senaryoları, Recharts grafikleri |
+| 4 | Görsel cila ve dokümantasyon | Türkçe hata ekranları, README |
+| 5 | Sağlamlaştırma | Eşzamanlı kota açığı kapatıldı, ESLint ve CI |
+| 6 | Model kalibrasyonu | Öğrenci, güneş, çatı/döşeme, iklim bölgesi; örnek sınıf sapması %150'den ~%11'e indi |
+| 7 | Fatura geçmişi ve maliyet | Aylık fatura kıyası, TL maliyet, geri ödeme, 5 yeni senaryo |
+| 8 | Eğitsel derinlik | "Nasıl Hesapladık?" paneli, ısı dengesi grafiği, CSV/PDF |
+| 9 | Güvenlik | Oturum iptali, kaba kuvvet koruması, CSRF, güvenlik başlıkları |
+| 10 | Kalite | Marka token'ları, Türkçe sayı biçimi, bileşen ayrıştırma, API testleri |

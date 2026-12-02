@@ -49,49 +49,49 @@ const TOGGLES: {
     label: "Camları Isıcam Yap",
     hint: "U = 1,4 W/m²K ve sızdırmaz doğrama.",
     icon: Layers,
-    iconClass: "text-[#059669]",
+    iconClass: "text-eco",
   },
   {
     key: "upgradeToLed",
     label: "Lambaları LED'e Çevir",
     hint: "Floresan yerine 18 W LED kullanır.",
     icon: Lightbulb,
-    iconClass: "text-[#D97706]",
+    iconClass: "text-warn",
   },
   {
     key: "addWallInsulation",
     label: "Dış Cepheyi Mantola",
     hint: "Duvar U değerini 0,35 W/m²K'ye düşürür.",
     icon: BrickWall,
-    iconClass: "text-[#7C3AED]",
+    iconClass: "text-insulation",
   },
   {
     key: "sealWindows",
     label: "Pencerelere Fitil Çek",
     hint: "Doğrama sızıntısını %40 azaltır; en ucuz önlem.",
     icon: Wind,
-    iconClass: "text-[#0891B2]",
+    iconClass: "text-air",
   },
   {
     key: "switchToHeatPump",
     label: "Isı Pompasına Geç",
     hint: "COP 3: 1 kWh elektrikle 3 kWh ısı üretir.",
     icon: Fan,
-    iconClass: "text-[#0F172A]",
+    iconClass: "text-navy",
   },
   {
     key: "motionSensorLighting",
     label: "Hareket Sensörlü Aydınlatma",
     hint: "Lambalar %25 az yanar. Dikkat: kışın lamba ısısı da azalır!",
     icon: Radar,
-    iconClass: "text-[#D97706]",
+    iconClass: "text-warn",
   },
   {
     key: "eliminateStandby",
     label: "Bekleme Modunu Kapat",
     hint: "Ders sonrası cihazları zamanlayıcılı prizle tamamen kapatır.",
     icon: PlugZap,
-    iconClass: "text-[#DC2626]",
+    iconClass: "text-danger",
   },
 ];
 
@@ -121,7 +121,7 @@ export function WhatIfPanel({
   return (
     <div className="mt-5 space-y-4">
       <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-slate-500">
-        <Sparkles className="h-3.5 w-3.5 text-[#059669]" />
+        <Sparkles className="h-3.5 w-3.5 text-eco" />
         &ldquo;Ne Olurdu?&rdquo; (What-If) İyileştirme Senaryoları
       </p>
 
@@ -131,16 +131,16 @@ export function WhatIfPanel({
           return (
             <label
               key={t.key}
-              className="flex cursor-pointer items-start gap-3 rounded-xl border border-[#E2E8F0] p-3.5 transition-colors hover:border-emerald-300 hover:bg-emerald-50/40"
+              className="flex cursor-pointer items-start gap-3 rounded-xl border border-line p-3.5 transition-colors hover:border-emerald-300 hover:bg-emerald-50/40"
             >
               <input
                 type="checkbox"
                 checked={toggles[t.key]}
                 onChange={(e) => onToggle(t.key, e.target.checked)}
-                className="mt-0.5 h-4 w-4 accent-[#059669]"
+                className="mt-0.5 h-4 w-4 accent-eco"
               />
               <div>
-                <span className="flex items-center gap-1.5 text-sm font-semibold text-[#0F172A]">
+                <span className="flex items-center gap-1.5 text-sm font-semibold text-navy">
                   <Icon className={`h-4 w-4 ${t.iconClass}`} />
                   {t.label}
                 </span>
@@ -151,13 +151,13 @@ export function WhatIfPanel({
         })}
       </div>
 
-      <div className="rounded-xl border border-[#E2E8F0] p-3.5">
+      <div className="rounded-xl border border-line p-3.5">
         <label
           htmlFor="tempDropC"
-          className="flex items-center justify-between gap-2 text-sm font-semibold text-[#0F172A]"
+          className="flex items-center justify-between gap-2 text-sm font-semibold text-navy"
         >
           <span className="flex items-center gap-1.5">
-            <ThermometerSnowflake className="h-4 w-4 text-[#0F172A]" />
+            <ThermometerSnowflake className="h-4 w-4 text-navy" />
             Termostatı Düşür
           </span>
           <span className="rounded-full bg-slate-100 px-2.5 py-0.5 text-xs">
@@ -172,7 +172,7 @@ export function WhatIfPanel({
           step="0.5"
           value={tempDropC}
           onChange={(e) => onTempDropChange(Number(e.target.value))}
-          className="mt-2 w-full accent-[#059669]"
+          className="mt-2 w-full accent-eco"
         />
         <p className="mt-1 text-xs text-slate-500">
           Her 1 °C düşüş, ısı kaybını iç-dış sıcaklık farkı oranında azaltır. Hedef 15 °C
@@ -180,10 +180,10 @@ export function WhatIfPanel({
         </p>
       </div>
 
-      <details className="group rounded-xl border border-[#E2E8F0] p-3.5">
-        <summary className="flex cursor-pointer list-none items-center justify-between text-sm font-semibold text-[#0F172A]">
+      <details className="group rounded-xl border border-line p-3.5">
+        <summary className="flex cursor-pointer list-none items-center justify-between text-sm font-semibold text-navy">
           <span className="flex items-center gap-1.5">
-            <Coins className="h-4 w-4 text-[#D97706]" />
+            <Coins className="h-4 w-4 text-warn" />
             Birim Fiyatlar (TL) — maliyet ve geri ödeme hesabı için
           </span>
           <ChevronDown className="h-4 w-4 transition-transform group-open:rotate-180" />
@@ -202,7 +202,7 @@ export function WhatIfPanel({
               required
               value={electricityPrice}
               onChange={(e) => onElectricityPriceChange(e.target.value)}
-              className="mt-1 w-full rounded-lg border border-[#E2E8F0] px-3 py-2 text-sm"
+              className="mt-1 w-full rounded-lg border border-line px-3 py-2 text-sm"
             />
           </div>
           {fuel && (
@@ -219,7 +219,7 @@ export function WhatIfPanel({
                 required
                 value={fuelPrice}
                 onChange={(e) => onFuelPriceChange(e.target.value)}
-                className="mt-1 w-full rounded-lg border border-[#E2E8F0] px-3 py-2 text-sm"
+                className="mt-1 w-full rounded-lg border border-line px-3 py-2 text-sm"
               />
             </div>
           )}

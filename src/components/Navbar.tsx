@@ -47,13 +47,13 @@ export function Navbar({ user }: NavbarProps) {
   }
 
   return (
-    <header className="sticky top-0 z-40 print:hidden border-b border-[#E2E8F0] bg-white/95 backdrop-blur">
+    <header className="sticky top-0 z-40 print:hidden border-b border-line bg-white/95 backdrop-blur">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4">
         <Link
           href={user ? "/panel" : "/"}
-          className="flex items-center gap-2.5 text-[#0F172A] hover:opacity-90 transition-opacity"
+          className="flex items-center gap-2.5 text-navy hover:opacity-90 transition-opacity"
         >
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#059669] text-white shadow-sm">
+          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-eco text-white shadow-sm">
             <Leaf className="h-5 w-5" />
           </span>
           <div className="leading-tight">
@@ -81,8 +81,8 @@ export function Navbar({ user }: NavbarProps) {
                     href={item.href}
                     className={`flex items-center gap-2 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
                       active
-                        ? "bg-emerald-50 text-[#059669]"
-                        : "text-slate-600 hover:bg-slate-100 hover:text-[#0F172A]"
+                        ? "bg-emerald-50 text-eco"
+                        : "text-slate-600 hover:bg-slate-100 hover:text-navy"
                     }`}
                   >
                     <Icon className="h-4 w-4" />
@@ -91,9 +91,9 @@ export function Navbar({ user }: NavbarProps) {
                 );
               })}
 
-              <div className="ml-3 flex items-center gap-3 border-l border-[#E2E8F0] pl-4">
+              <div className="ml-3 flex items-center gap-3 border-l border-line pl-4">
                 <div className="text-right leading-tight">
-                  <p className="text-sm font-semibold text-[#0F172A]">
+                  <p className="text-sm font-semibold text-navy">
                     {user.fullName}
                   </p>
                   <p className="text-xs text-slate-500">{user.email}</p>
@@ -102,7 +102,7 @@ export function Navbar({ user }: NavbarProps) {
                   type="button"
                   onClick={handleLogout}
                   disabled={loggingOut}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-[#E2E8F0] bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 hover:text-[#DC2626] transition-colors disabled:opacity-50 cursor-pointer"
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 hover:text-danger transition-colors disabled:opacity-50 cursor-pointer"
                 >
                   <LogOut className="h-4 w-4" />
                   <span>{loggingOut ? "Çıkılıyor..." : "Çıkış Yap"}</span>
@@ -120,7 +120,7 @@ export function Navbar({ user }: NavbarProps) {
               </Link>
               <Link
                 href="/kayit"
-                className="inline-flex items-center gap-1.5 rounded-lg bg-[#059669] px-4 py-2 text-sm font-semibold text-white hover:bg-[#047857] transition-colors shadow-sm"
+                className="inline-flex items-center gap-1.5 rounded-lg bg-eco px-4 py-2 text-sm font-semibold text-white hover:bg-eco-dark transition-colors shadow-sm"
               >
                 <UserPlus className="h-4 w-4" />
                 Kayıt Ol
@@ -134,7 +134,7 @@ export function Navbar({ user }: NavbarProps) {
           type="button"
           onClick={() => setMobileOpen((prev) => !prev)}
           aria-label="Menüyü aç veya kapat"
-          className="inline-flex items-center justify-center rounded-lg border border-[#E2E8F0] p-2 text-slate-700 hover:bg-slate-50 md:hidden cursor-pointer"
+          className="inline-flex items-center justify-center rounded-lg border border-line p-2 text-slate-700 hover:bg-slate-50 md:hidden cursor-pointer"
         >
           {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
         </button>
@@ -142,11 +142,11 @@ export function Navbar({ user }: NavbarProps) {
 
       {/* Mobil Açılır Menü */}
       {mobileOpen && (
-        <div className="border-t border-[#E2E8F0] bg-white px-4 py-3 md:hidden">
+        <div className="border-t border-line bg-white px-4 py-3 md:hidden">
           {user ? (
             <div className="space-y-2">
               <div className="rounded-lg bg-slate-50 px-3 py-2">
-                <p className="text-sm font-semibold text-[#0F172A]">
+                <p className="text-sm font-semibold text-navy">
                   {user.fullName}
                 </p>
                 <p className="text-xs text-slate-500">{user.email}</p>
@@ -162,7 +162,7 @@ export function Navbar({ user }: NavbarProps) {
                       onClick={() => setMobileOpen(false)}
                       className={`flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-sm font-medium ${
                         active
-                          ? "bg-emerald-50 text-[#059669]"
+                          ? "bg-emerald-50 text-eco"
                           : "text-slate-700 hover:bg-slate-100"
                       }`}
                     >
@@ -176,7 +176,7 @@ export function Navbar({ user }: NavbarProps) {
                 type="button"
                 onClick={handleLogout}
                 disabled={loggingOut}
-                className="mt-2 flex w-full items-center justify-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2.5 text-sm font-semibold text-[#DC2626] hover:bg-red-100 disabled:opacity-50"
+                className="mt-2 flex w-full items-center justify-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2.5 text-sm font-semibold text-danger hover:bg-red-100 disabled:opacity-50"
               >
                 <LogOut className="h-4 w-4" />
                 {loggingOut ? "Çıkış yapılıyor..." : "Çıkış Yap"}
@@ -187,7 +187,7 @@ export function Navbar({ user }: NavbarProps) {
               <Link
                 href="/giris"
                 onClick={() => setMobileOpen(false)}
-                className="flex items-center justify-center gap-2 rounded-lg border border-[#E2E8F0] px-4 py-2.5 text-sm font-medium text-slate-700"
+                className="flex items-center justify-center gap-2 rounded-lg border border-line px-4 py-2.5 text-sm font-medium text-slate-700"
               >
                 <LogIn className="h-4 w-4" />
                 Giriş Yap
@@ -195,7 +195,7 @@ export function Navbar({ user }: NavbarProps) {
               <Link
                 href="/kayit"
                 onClick={() => setMobileOpen(false)}
-                className="flex items-center justify-center gap-2 rounded-lg bg-[#059669] px-4 py-2.5 text-sm font-semibold text-white"
+                className="flex items-center justify-center gap-2 rounded-lg bg-eco px-4 py-2.5 text-sm font-semibold text-white"
               >
                 <UserPlus className="h-4 w-4" />
                 Kayıt Ol
