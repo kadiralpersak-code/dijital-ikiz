@@ -143,3 +143,50 @@ export async function resolveClassroomLocation(
     longitude: coords?.longitude ?? null,
   };
 }
+
+/** Simülasyon anındaki sınıf bilgileri; rapor sınıf sonradan düzenlense de bunu gösterir. */
+export interface ClassroomSnapshot {
+  name: string;
+  areaM2: number;
+  ceilingHeightM: number;
+  windowCount: number;
+  singleWindowAreaM2: number;
+  windowType: Classroom["windowType"];
+  heatingStyle: Classroom["heatingStyle"];
+  lampCount: number;
+  lampType: Classroom["lampType"];
+  lampDailyHours: number;
+  digitalDevices: DigitalDevice[];
+  studentCount: number;
+  heatingHoursPerDay: number;
+  floorPosition: Classroom["floorPosition"];
+  wallInsulation: Classroom["wallInsulation"];
+  facadeOrientation: Classroom["facadeOrientation"];
+  climateRegion: Classroom["climateRegion"];
+  province: string | null;
+  district: string | null;
+}
+
+export function toClassroomSnapshot(c: Classroom): ClassroomSnapshot {
+  return {
+    name: c.name,
+    areaM2: c.areaM2,
+    ceilingHeightM: c.ceilingHeightM,
+    windowCount: c.windowCount,
+    singleWindowAreaM2: c.singleWindowAreaM2,
+    windowType: c.windowType,
+    heatingStyle: c.heatingStyle,
+    lampCount: c.lampCount,
+    lampType: c.lampType,
+    lampDailyHours: c.lampDailyHours,
+    digitalDevices: parseDigitalDevices(c.digitalDevices),
+    studentCount: c.studentCount,
+    heatingHoursPerDay: c.heatingHoursPerDay,
+    floorPosition: c.floorPosition,
+    wallInsulation: c.wallInsulation,
+    facadeOrientation: c.facadeOrientation,
+    climateRegion: c.climateRegion,
+    province: c.province,
+    district: c.district,
+  };
+}

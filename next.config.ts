@@ -37,6 +37,12 @@ const securityHeaders = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  // PDF kütüphanesi sunucuda paketlenmeden kullanılır; gömülü yazı tipleri
+  // Vercel fonksiyonuna dahil edilir.
+  serverExternalPackages: ["@react-pdf/renderer"],
+  outputFileTracingIncludes: {
+    "/api/simulations/[id]/rapor": ["./src/assets/fonts/**"],
+  },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },

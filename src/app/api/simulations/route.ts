@@ -11,7 +11,7 @@ import {
   QUOTA_EXCEEDED_MESSAGE,
   QuotaExceededError,
 } from "@/lib/quota";
-import { toPhysicsInput } from "@/lib/classroomModel";
+import { toClassroomSnapshot, toPhysicsInput } from "@/lib/classroomModel";
 
 export async function GET() {
   const session = await getCurrentSession();
@@ -108,6 +108,7 @@ export async function POST(request: Request) {
           scenarioMetadata: {
             whatIf,
             comparison,
+            classroomSnapshot: toClassroomSnapshot(classroom),
           } as unknown as Prisma.InputJsonValue,
         },
         include: {

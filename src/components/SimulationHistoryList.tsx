@@ -1,6 +1,6 @@
 "use client";
 
-import { Clock, Download, Trash2 } from "lucide-react";
+import { Clock, Download, FileDown, Trash2 } from "lucide-react";
 import type { SimulationHistoryItem } from "@/components/SimulationWorkspace";
 import { fmt } from "@/lib/format";
 
@@ -133,16 +133,29 @@ export function SimulationHistoryList({
                   </p>
                 </button>
 
-                <button
-                  type="button"
-                  onClick={() => onDelete(item.id)}
-                  disabled={deletingId === item.id}
-                  aria-label="Simülasyonu sil"
-                  className="inline-flex items-center justify-center gap-1 self-end rounded-lg border border-red-200 bg-white px-3 py-1.5 text-xs font-semibold text-danger hover:bg-red-50 disabled:opacity-50 sm:self-center cursor-pointer"
-                >
-                  <Trash2 className="h-3.5 w-3.5" />
-                  {deletingId === item.id ? "Siliniyor..." : "Sil"}
-                </button>
+                <div className="flex items-center gap-2 self-end sm:self-center">
+                  {item.comparison && (
+                    <a
+                      href={`/api/simulations/${item.id}/rapor`}
+                      download
+                      aria-label={`${item.classroomName} simülasyonunun PDF raporunu indir`}
+                      className="inline-flex items-center justify-center gap-1 rounded-lg border border-emerald-200 bg-white px-3 py-1.5 text-xs font-semibold text-eco hover:bg-emerald-50"
+                    >
+                      <FileDown className="h-3.5 w-3.5" />
+                      PDF
+                    </a>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => onDelete(item.id)}
+                    disabled={deletingId === item.id}
+                    aria-label="Simülasyonu sil"
+                    className="inline-flex items-center justify-center gap-1 rounded-lg border border-red-200 bg-white px-3 py-1.5 text-xs font-semibold text-danger hover:bg-red-50 disabled:opacity-50 cursor-pointer"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                    {deletingId === item.id ? "Siliniyor..." : "Sil"}
+                  </button>
+                </div>
               </div>
             );
           })}

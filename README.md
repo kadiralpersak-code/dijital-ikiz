@@ -36,7 +36,7 @@ Her simülasyonun altındaki **"Nasıl Hesapladık?"** paneli, bu adımların he
 3. **Sınıf sayfasında** aylık faturaları girin. Grafik, her ay gerçek tüketim ile modelin tahminini yan yana gösterir.
 4. **Simülasyon ekranında** dış sıcaklığı girin ya da sınıfa il eklediyseniz **"Şu anki sıcaklık"** / **"Ay ortalaması"** ile hava durumundan otomatik alın, istediğiniz iyileştirmeleri işaretleyip **"Simülasyonu Çalıştır"**a basın.
 5. Sonuçlarda sapma tanısını, ısı kaybı dağılımını, ısı dengesini, eğitim yılı tahminini, maliyet/geri ödeme analizini ve adım adım formülleri inceleyin.
-6. Geçmiş simülasyonları **CSV** olarak indirin veya raporu **yazdırın / PDF** olarak kaydedin.
+6. **"PDF Rapor İndir"** ile simülasyonun 3 sayfalık A4 raporunu indirin (geçmişteki her kayıt için de **PDF** butonu vardır). Geçmişi **CSV** olarak da indirebilirsiniz.
 
 ## Özellikler
 
@@ -48,6 +48,7 @@ Her simülasyonun altındaki **"Nasıl Hesapladık?"** paneli, bu adımların he
 - **Maliyet ve geri ödeme:** Düzenlenebilir birim fiyatlarla aylık ve yıllık TL maliyet, yatırım kalemleri ve geri ödeme süresi.
 - **Fatura geçmişi:** Aylık faturalar ile modelin aynı ay tahmini grafikte karşılaştırılır. Sınıfın konumu girilmişse model, o ay **ölçülen** ortalama dış sıcaklıkla hesaplanır.
 - **Hava durumu entegrasyonu:** 81 il ve ilçe konumuna göre anlık sıcaklık ve geçmiş ay ortalaması [Open-Meteo](https://open-meteo.com) üzerinden alınır (anahtarsız, CC BY 4.0). Çağrılar yalnızca sunucudan yapılır, dışarıya sadece koordinat gönderilir. Servis yanıt vermezse elle giriş ve bölge ortalaması kullanılmaya devam eder; sorgular simülasyon hakkı harcamaz.
+- **PDF rapor:** Sunucuda `@react-pdf/renderer` ile üretilen A4 rapor: sınıf bilgileri (simülasyon anındaki hâliyle), sonuç özeti, fatura sapma tanısı, ısı kayıp/kazanç çubukları, senaryo karşılaştırma tablosu, yatırım ve geri ödeme, eğitim yılı aylık tablo ve adım adım formüller. Türkçe karakterler için Inter yazı tipi gömülür (SIL OFL 1.1, `src/assets/fonts/OFL.txt`). Rapor indirmek simülasyon hakkı harcamaz.
 - **Grafikler (Recharts):** Isı kaybı dağılımı, ısı dengesi, senaryo karşılaştırma, gerçek–teorik kıyas, eğitim yılı aylık tüketim.
 
 ## Kullanım kotası
@@ -132,3 +133,4 @@ Her push'ta GitHub Actions bu adımları otomatik çalıştırır (`.github/work
 | 9 | Güvenlik | Oturum iptali, kaba kuvvet koruması, CSRF, güvenlik başlıkları |
 | 10 | Kalite | Marka token'ları, Türkçe sayı biçimi, bileşen ayrıştırma, API testleri |
 | 11 | Hava durumu | İl/ilçe konumu, anlık ve aylık ortalama sıcaklık, faturalarda ölçülmüş sıcaklık |
+| 12 | PDF rapor | Simülasyon sonucunun 3 sayfalık indirilebilir A4 raporu |

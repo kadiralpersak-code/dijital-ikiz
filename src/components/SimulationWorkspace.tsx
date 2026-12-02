@@ -13,6 +13,7 @@ import {
   CalendarRange,
   History,
   Printer,
+  FileDown,
 } from "lucide-react";
 import { QuotaBanner } from "@/components/QuotaBanner";
 import { SimulationCharts } from "@/components/SimulationCharts";
@@ -428,14 +429,26 @@ export function SimulationWorkspace({
             <h2 className="text-lg font-bold text-navy">
               Sonuç: {activeComparison.scenarioLabel}
             </h2>
-            <button
-              type="button"
-              onClick={printReport}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 print:hidden cursor-pointer"
-            >
-              <Printer className="h-3.5 w-3.5" />
-              Raporu Yazdır / PDF Kaydet
-            </button>
+            <div className="flex flex-wrap gap-2 print:hidden">
+              {activeSimulationId && (
+                <a
+                  href={`/api/simulations/${activeSimulationId}/rapor`}
+                  download
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-eco px-3.5 py-2 text-xs font-semibold text-white shadow-sm hover:bg-eco-dark"
+                >
+                  <FileDown className="h-4 w-4" />
+                  PDF Rapor İndir
+                </a>
+              )}
+              <button
+                type="button"
+                onClick={printReport}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-line bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
+              >
+                <Printer className="h-3.5 w-3.5" />
+                Ekranı Yazdır
+              </button>
+            </div>
           </div>
 
           {/* Sapma Tanı Kartı */}
