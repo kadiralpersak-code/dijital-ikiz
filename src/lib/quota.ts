@@ -1,3 +1,4 @@
+import type { Prisma } from "@prisma/client";
 import { prisma } from "./prisma";
 
 export const DAILY_SIMULATION_LIMIT = 5;
@@ -63,4 +64,47 @@ export async function getUserSimulationQuota(
     now,
     DAILY_SIMULATION_LIMIT
   );
+}
+
+export class QuotaExceededError extends Error {
+  constructor(public readonly quota: QuotaStatus) {
+    super(QUOTA_EXCEEDED_MESSAGE);
+    this.name = "QuotaExceededError";
+  }
+}
+
+/**
+ * Kota hakkını transaction içinde atomik olarak tüketir.
+ * Kullanıcıya özel advisory lock sayesinde aynı anda gelen istekler sıraya girer;
+ * böylece eşzamanlı isteklerle günlük limitin aşılması engellenir.
+ */
+export async function consumeSimulationQuota(
+  tx: Prisma.TransactionClient,
+  userId: string,
+  now: Date = new Date()
+): Promise<void> {
+  await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${userId}))`;
+
+  const windowStart = new Date(now.getTime() - QUOTA_WINDOW_MS);
+  const logs = await tx.usageLog.findMany({
+    where: {
+      userId,
+      actionType: SIMULATION_ACTION_TYPE,
+      createdAt: { gte: windowStart },
+    },
+    select: { createdAt: true },
+  });
+
+  const status = computeQuotaStatus(
+    logs.map((l) => l.createdAt),
+    now,
+    DAILY_SIMULATION_LIMIT
+  );
+  if (status.isExceeded) {
+    throw new QuotaExceededError(status);
+  }
+
+  await tx.usageLog.create({
+    data: { userId, actionType: SIMULATION_ACTION_TYPE },
+  });
 }

@@ -1,0 +1,27 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  kontrol:
+    name: Tip kontrolü, lint, test ve derleme
+    runs-on: ubuntu-latest
+    env:
+      # Derleme için sahte değerler; gerçek gizli anahtarlar yalnızca Vercel kasasında tutulur.
+      DATABASE_URL: "postgresql://ci:ci@localhost:5432/ci"
+      AUTH_SECRET: "ci-ortami-icin-sahte-en-az-32-karakterlik-anahtar"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx prisma generate
+      - run: npx tsc --noEmit
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build

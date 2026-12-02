@@ -13,9 +13,9 @@ export interface SessionPayload {
 
 function getAuthSecret(): Uint8Array {
   const secret = process.env.AUTH_SECRET;
-  if (!secret || secret.length < 16) {
+  if (!secret || secret.length < 32) {
     throw new Error(
-      "AUTH_SECRET ortam değişkeni tanımlı değil veya en az 16 karakter uzunluğunda olmalıdır."
+      "AUTH_SECRET ortam değişkeni tanımlı değil veya en az 32 karakter uzunluğunda olmalıdır."
     );
   }
   return new TextEncoder().encode(secret);

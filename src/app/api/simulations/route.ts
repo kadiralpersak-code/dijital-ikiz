@@ -5,9 +5,10 @@ import { getCurrentSession } from "@/lib/auth";
 import { simulationRequestSchema } from "@/lib/validation";
 import { runWhatIfComparison } from "@/lib/energyEngine";
 import {
+  consumeSimulationQuota,
   getUserSimulationQuota,
   QUOTA_EXCEEDED_MESSAGE,
-  SIMULATION_ACTION_TYPE,
+  QuotaExceededError,
 } from "@/lib/quota";
 import type { DigitalDevice } from "@/lib/constants";
 
@@ -109,8 +110,10 @@ export async function POST(request: Request) {
       ? comparison.improved
       : comparison.baseline;
 
-    // 5. Simulation ve UsageLog kayıtlarını atomik transaction içinde oluştur
+    // 5. Kota hakkını kilitli olarak tüket, ardından simülasyonu kaydet (atomik)
     const simulation = await prisma.$transaction(async (tx) => {
+      await consumeSimulationQuota(tx, session.userId);
+
       const created = await tx.simulation.create({
         data: {
           userId: session.userId,
@@ -136,13 +139,6 @@ export async function POST(request: Request) {
         },
       });
 
-      await tx.usageLog.create({
-        data: {
-          userId: session.userId,
-          actionType: SIMULATION_ACTION_TYPE,
-        },
-      });
-
       return created;
     });
 
@@ -157,6 +153,12 @@ export async function POST(request: Request) {
       { status: 201 }
     );
   } catch (error) {
+    if (error instanceof QuotaExceededError) {
+      return NextResponse.json(
+        { error: QUOTA_EXCEEDED_MESSAGE, quota: error.quota },
+        { status: 429 }
+      );
+    }
     console.error("Simülasyon çalıştırma hatası:", error);
     return NextResponse.json(
       { error: "Simülasyon çalıştırılırken bir sunucu hatası oluştu." },

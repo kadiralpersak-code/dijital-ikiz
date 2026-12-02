@@ -25,3 +25,8 @@ next-env.d.ts
 
 # Vercel
 .vercel
+.env*
+!.env.example
+
+# ESLint önbelleği
+.eslintcache

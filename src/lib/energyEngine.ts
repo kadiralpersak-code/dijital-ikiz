@@ -284,7 +284,7 @@ export function runWhatIfComparison(
   const modifiedConditions: SimulationConditions = {
     ...conditions,
     targetIndoorTempC: whatIf.lowerTempBy2C
-      ? Math.max(16, conditions.targetIndoorTempC - 2)
+      ? Math.max(15, conditions.targetIndoorTempC - 2)
       : conditions.targetIndoorTempC,
   };
 
