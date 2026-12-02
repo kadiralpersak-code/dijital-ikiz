@@ -33,7 +33,7 @@ export default async function RootLayout({
           }
         />
         <main className="flex-1 w-full">{children}</main>
-        <footer className="border-t border-[#E2E8F0] bg-white mt-12">
+        <footer className="border-t border-[#E2E8F0] bg-white mt-12 print:hidden">
           <div className="mx-auto max-w-6xl px-4 py-6 text-center text-xs text-slate-500 sm:flex sm:items-center sm:justify-between sm:text-left">
             <p>© {new Date().getFullYear()} EkoSınıf İkiz — Okul Enerji ve Isı Kaybı Dijital İkiz Platformu</p>
             <p className="mt-1 sm:mt-0">

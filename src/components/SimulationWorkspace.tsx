@@ -14,6 +14,8 @@ import {
   School,
   CalendarRange,
   History,
+  Download,
+  Printer,
 } from "lucide-react";
 import { QuotaBanner } from "@/components/QuotaBanner";
 import { SimulationCharts } from "@/components/SimulationCharts";
@@ -27,6 +29,7 @@ import {
   SCHOOL_MONTHS,
 } from "@/lib/constants";
 import { CostAnalysisCard } from "@/components/CostAnalysisCard";
+import { HowWeCalculated } from "@/components/HowWeCalculated";
 import {
   EMPTY_WHAT_IF,
   WhatIfPanel,
@@ -67,6 +70,57 @@ interface SimulationWorkspaceProps {
   initialClassroomId: string;
   initialQuota: QuotaStatus;
   initialHistory: SimulationHistoryItem[];
+}
+
+function csvCell(value: string | number): string {
+  const text = String(value);
+  return /[;"\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
+}
+
+/** Geçmişi Türkçe Excel'in açabileceği (noktalı virgül ayraçlı, BOM'lu) CSV olarak indirir. */
+function downloadHistoryCsv(history: SimulationHistoryItem[]) {
+  const num = (v: number) => v.toLocaleString("tr-TR", { maximumFractionDigits: 2 });
+  const header = [
+    "Tarih",
+    "Sınıf",
+    "Senaryo",
+    "Dış sıcaklık (°C)",
+    "Hedef iç sıcaklık (°C)",
+    "İletim kaybı (W)",
+    "Havalandırma kaybı (W)",
+    "İç kazanç (W)",
+    "Aylık ısıtma (kWh)",
+    "Aylık elektrik (kWh)",
+    "Fatura − model (kWh)",
+  ];
+  const rows = history.map((h) => [
+    new Date(h.createdAt).toLocaleString("tr-TR"),
+    h.classroomName,
+    h.scenarioLabel,
+    num(h.outdoorTempC),
+    num(h.targetIndoorTempC),
+    num(h.conductionHeatLossW),
+    num(h.ventilationHeatLossW),
+    num(h.internalHeatGainW),
+    num(h.estimatedMonthlyHeatingKwh),
+    num(h.estimatedMonthlyElectricKwh),
+    num(h.actualVsEstimatedDiffKwh),
+  ]);
+  const csv = [header, ...rows].map((r) => r.map(csvCell).join(";")).join("\r\n");
+  const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `ekosinif-simulasyonlar-${new Date().toISOString().slice(0, 10)}.csv`;
+  link.click();
+  URL.revokeObjectURL(url);
+}
+
+function printReport() {
+  document.querySelectorAll("details").forEach((d) => {
+    d.open = true;
+  });
+  window.print();
 }
 
 export function SimulationWorkspace({
@@ -253,12 +307,14 @@ export function SimulationWorkspace({
   return (
     <div className="space-y-6">
       {/* Kota Göstergesi */}
-      <QuotaBanner quota={quota} />
+      <div className="print:hidden">
+        <QuotaBanner quota={quota} />
+      </div>
 
       {/* Simülasyon Kontrol Formu */}
       <form
         onSubmit={handleRunSimulation}
-        className="rounded-2xl border border-[#E2E8F0] bg-white p-5 sm:p-6"
+        className="rounded-2xl border border-[#E2E8F0] bg-white p-5 sm:p-6 print:hidden"
       >
         <div className="flex items-center gap-2">
           <ThermometerSnowflake className="h-5 w-5 text-[#059669]" />
@@ -402,6 +458,20 @@ export function SimulationWorkspace({
       {/* Aktif Simülasyon Sonuçları */}
       {activeComparison && activeResult && (
         <section className="space-y-6">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-lg font-bold text-[#0F172A]">
+              Sonuç: {activeComparison.scenarioLabel}
+            </h2>
+            <button
+              type="button"
+              onClick={printReport}
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[#E2E8F0] bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 print:hidden cursor-pointer"
+            >
+              <Printer className="h-3.5 w-3.5" />
+              Raporu Yazdır / PDF Kaydet
+            </button>
+          </div>
+
           {/* Sapma Tanı Kartı */}
           <div
             className={`flex items-start gap-3 rounded-2xl border p-4 sm:p-5 ${
@@ -554,21 +624,36 @@ export function SimulationWorkspace({
 
           {/* Recharts Grafikleri */}
           <SimulationCharts comparison={activeComparison} />
+
+          {/* Adım Adım Formüller */}
+          <HowWeCalculated result={activeResult} />
         </section>
       )}
 
       {/* Geçmiş Simülasyonlar */}
-      <section className="rounded-2xl border border-[#E2E8F0] bg-white p-5 sm:p-6">
-        <div className="flex items-center justify-between gap-2">
+      <section className="rounded-2xl border border-[#E2E8F0] bg-white p-5 sm:p-6 print:hidden">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <Clock className="h-5 w-5 text-[#0F172A]" />
             <h2 className="text-base font-bold text-[#0F172A]">
               Kayıtlı Simülasyon Geçmişi ({history.length})
             </h2>
           </div>
-          <span className="text-xs text-slate-500">
-            İncelemek için kayda tıklayın (kota harcamaz)
-          </span>
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-xs text-slate-500">
+              İncelemek için kayda tıklayın (kota harcamaz)
+            </span>
+            {history.length > 0 && (
+              <button
+                type="button"
+                onClick={() => downloadHistoryCsv(history)}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-[#E2E8F0] bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-50 print:hidden cursor-pointer"
+              >
+                <Download className="h-3.5 w-3.5" />
+                CSV İndir
+              </button>
+            )}
+          </div>
         </div>
 
         {history.length === 0 ? (

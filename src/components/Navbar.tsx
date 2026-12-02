@@ -47,7 +47,7 @@ export function Navbar({ user }: NavbarProps) {
   }
 
   return (
-    <header className="sticky top-0 z-40 border-b border-[#E2E8F0] bg-white/95 backdrop-blur">
+    <header className="sticky top-0 z-40 print:hidden border-b border-[#E2E8F0] bg-white/95 backdrop-blur">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4">
         <Link
           href={user ? "/panel" : "/"}

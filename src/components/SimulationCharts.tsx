@@ -14,6 +14,7 @@ import {
   Legend,
 } from "recharts";
 import type { WhatIfComparisonResult } from "@/lib/energyEngine";
+import { INTERNAL_HEAT_GAIN_UTILIZATION } from "@/lib/constants";
 
 interface SimulationChartsProps {
   comparison: WhatIfComparisonResult;
@@ -34,6 +35,33 @@ export function SimulationCharts({ comparison }: SimulationChartsProps) {
     { name: "Taze hava (öğrenci)", value: active.occupancyVentilationHeatLossW },
     { name: "Sızıntı (doğrama)", value: active.infiltrationHeatLossW },
   ].filter((item) => item.value > 0);
+
+  const util = INTERNAL_HEAT_GAIN_UTILIZATION;
+  const balanceData = [
+    {
+      name: "Kayıplar",
+      Pencere: active.windowHeatLossW,
+      "Duvar/çatı/döşeme":
+        active.wallHeatLossW + active.roofHeatLossW + active.floorHeatLossW,
+      Havalandırma: active.ventilationHeatLossW,
+    },
+    {
+      name: "Karşılayan",
+      Öğrenciler: active.peopleHeatGainW * util,
+      "Lamba ve cihaz": active.equipmentHeatGainW * util,
+      Güneş: active.solarHeatGainW * util,
+      Isıtıcı: active.netHeatingPowerW,
+    },
+  ];
+  const balanceKeys: { key: string; color: string }[] = [
+    { key: "Pencere", color: "#DC2626" },
+    { key: "Duvar/çatı/döşeme", color: "#7C3AED" },
+    { key: "Havalandırma", color: "#0891B2" },
+    { key: "Öğrenciler", color: "#059669" },
+    { key: "Lamba ve cihaz", color: "#D97706" },
+    { key: "Güneş", color: "#FACC15" },
+    { key: "Isıtıcı", color: "#0F172A" },
+  ];
 
   const seasonData = comparison.baselineSeason.months.map((m, i) => ({
     name: m.label.slice(0, 3),
@@ -214,7 +242,39 @@ export function SimulationCharts({ comparison }: SimulationChartsProps) {
         </div>
       </div>
 
-      {/* 4. Eğitim Yılı Aylık Tahmin */}
+      {/* 4. Isı Dengesi */}
+      <div className="rounded-2xl border border-[#E2E8F0] bg-white p-5 lg:col-span-2">
+        <h3 className="text-sm font-bold text-[#0F172A]">Isı Dengesi (W)</h3>
+        <p className="mt-0.5 text-xs text-slate-500">
+          Enerjinin korunumu: sınıftan kaçan ısı, öğrenciler, cihazlar, güneş ve ısıtıcı
+          tarafından karşılanır. İki çubuk eşitse sıcaklık sabit kalır.
+        </p>
+        <div className="mt-4 h-56 w-full">
+          <ResponsiveContainer width="100%" height="100%">
+            <BarChart
+              data={balanceData}
+              layout="vertical"
+              margin={{ top: 5, right: 16, left: 8, bottom: 5 }}
+            >
+              <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
+              <XAxis type="number" tick={{ fontSize: 12, fill: "#64748B" }} />
+              <YAxis
+                type="category"
+                dataKey="name"
+                width={80}
+                tick={{ fontSize: 12, fill: "#0F172A" }}
+              />
+              <Tooltip formatter={(value) => [`${Number(value).toFixed(0)} W`, ""]} />
+              <Legend wrapperStyle={{ fontSize: "11px" }} />
+              {balanceKeys.map((k) => (
+                <Bar key={k.key} dataKey={k.key} stackId="denge" fill={k.color} />
+              ))}
+            </BarChart>
+          </ResponsiveContainer>
+        </div>
+      </div>
+
+      {/* 5. Eğitim Yılı Aylık Tahmin */}
       <div className="rounded-2xl border border-[#E2E8F0] bg-white p-5 lg:col-span-2">
         <h3 className="text-sm font-bold text-[#0F172A]">
           Eğitim Yılı Boyunca Aylık Tüketim (kWh)

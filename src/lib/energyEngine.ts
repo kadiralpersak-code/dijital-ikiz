@@ -119,6 +119,9 @@ export type DeviationSeverity = "NORMAL" | "WARNING" | "CRITICAL" | "EFFICIENT";
 
 export interface EnergyCalculationResult {
   deltaTempC: number;
+  heatingHoursPerDay: number;
+  /** Kazan/cihaz verimi × dağıtım verimi (ısı pompasında COP) */
+  systemEfficiency: number;
   windowAreaM2: number;
   netExteriorWallAreaM2: number;
   volumeM3: number;
@@ -307,6 +310,7 @@ interface HeatBalance {
   standbyKwh: number;
   electricKwh: number;
   heatingKwh: number;
+  systemEfficiency: number;
   co2Kg: number;
 }
 
@@ -445,6 +449,7 @@ function computeHeatBalance(
     standbyKwh,
     electricKwh,
     heatingKwh,
+    systemEfficiency,
     co2Kg,
   };
 }
@@ -477,6 +482,8 @@ export function calculateClassroomEnergy(
 
   return {
     deltaTempC: round2(b.deltaTempC),
+    heatingHoursPerDay: b.heatingHours,
+    systemEfficiency: round2(b.systemEfficiency),
     windowAreaM2: round2(b.windowAreaM2),
     netExteriorWallAreaM2: round2(b.netExteriorWallAreaM2),
     volumeM3: round2(b.volumeM3),
