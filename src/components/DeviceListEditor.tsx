@@ -137,7 +137,7 @@ export function DeviceListEditor({ devices, onChange }: DeviceListEditorProps) {
                   </label>
                   <input
                     type="number"
-                    step="0.5"
+                    step="any"
                     min="0.1"
                     max="24"
                     required

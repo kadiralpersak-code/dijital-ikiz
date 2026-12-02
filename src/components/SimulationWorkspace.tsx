@@ -323,7 +323,7 @@ export function SimulationWorkspace({
             <input
               id="outdoorTempC"
               type="number"
-              step="0.5"
+              step="any"
               min="-30"
               max="40"
               required
@@ -368,7 +368,7 @@ export function SimulationWorkspace({
             <input
               id="targetIndoorTempC"
               type="number"
-              step="0.5"
+              step="any"
               min="15"
               max="28"
               required

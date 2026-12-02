@@ -196,7 +196,7 @@ export function WhatIfPanel({
             <input
               id="electricityPrice"
               type="number"
-              step="0.01"
+              step="any"
               min="0.1"
               max="100"
               required
@@ -213,7 +213,7 @@ export function WhatIfPanel({
               <input
                 id="fuelPrice"
                 type="number"
-                step="0.01"
+                step="any"
                 min="0"
                 max="1000"
                 required

@@ -282,7 +282,7 @@ export function ClassroomForm({ mode, initialData }: ClassroomFormProps) {
             <input
               id="areaM2"
               type="number"
-              step="0.5"
+              step="any"
               min="10"
               max="1000"
               required
@@ -302,7 +302,7 @@ export function ClassroomForm({ mode, initialData }: ClassroomFormProps) {
             <input
               id="ceilingHeightM"
               type="number"
-              step="0.1"
+              step="any"
               min="2.0"
               max="8.0"
               required
@@ -341,7 +341,7 @@ export function ClassroomForm({ mode, initialData }: ClassroomFormProps) {
             <input
               id="singleWindowAreaM2"
               type="number"
-              step="0.1"
+              step="any"
               min="0.2"
               max="20"
               required
@@ -539,7 +539,7 @@ export function ClassroomForm({ mode, initialData }: ClassroomFormProps) {
             <input
               id="heatingHoursPerDay"
               type="number"
-              step="0.5"
+              step="any"
               min="1"
               max="24"
               required
@@ -627,7 +627,7 @@ export function ClassroomForm({ mode, initialData }: ClassroomFormProps) {
               <input
                 id="lampDailyHours"
                 type="number"
-                step="0.5"
+                step="any"
                 min="0"
                 max="24"
                 required
@@ -669,7 +669,7 @@ export function ClassroomForm({ mode, initialData }: ClassroomFormProps) {
             <input
               id="actualMonthlyElectricKwh"
               type="number"
-              step="1"
+              step="any"
               min="0"
               max="100000"
               required
@@ -695,7 +695,7 @@ export function ClassroomForm({ mode, initialData }: ClassroomFormProps) {
               <input
                 id="actualMonthlyFuelAmount"
                 type="number"
-                step="0.1"
+                step="any"
                 min="0"
                 max="100000"
                 required

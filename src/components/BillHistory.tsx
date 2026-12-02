@@ -194,7 +194,7 @@ export function BillHistory({
             id="billElectric"
             type="number"
             min="0"
-            step="1"
+            step="any"
             required
             value={electricKwh}
             onChange={(e) => setElectricKwh(e.target.value)}
@@ -210,7 +210,7 @@ export function BillHistory({
               id="billFuel"
               type="number"
               min="0"
-              step="0.1"
+              step="any"
               required
               value={fuelAmount}
               onChange={(e) => setFuelAmount(e.target.value)}
