@@ -39,9 +39,16 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   // PDF kütüphanesi sunucuda paketlenmeden kullanılır; gömülü yazı tipleri
   // Vercel fonksiyonuna dahil edilir.
-  serverExternalPackages: ["@react-pdf/renderer"],
+  // pdfkit, varsayılan Helvetica ölçülerini kendi klasöründeki standard-fonts/*.cjs
+  // dosyalarından dinamik require ile yükler; paketlenirse veya iz dışında kalırsa
+  // Vercel'de bulamaz ("Cannot load the standard font").
+  serverExternalPackages: ["@react-pdf/renderer", "@react-pdf/font", "pdfkit"],
   outputFileTracingIncludes: {
-    "/api/simulations/[id]/rapor": ["./src/assets/fonts/**"],
+    "/api/simulations/[id]/rapor": [
+      "./src/assets/fonts/**",
+      "./node_modules/pdfkit/js/data/**",
+      "./node_modules/pdfkit/js/standard-fonts/**",
+    ],
   },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
