@@ -17,8 +17,8 @@ export default function KayitPage() {
     e.preventDefault();
     setError(null);
 
-    if (password.length < 6) {
-      setError("Şifreniz en az 6 karakter olmalıdır.");
+    if (password.length < 8) {
+      setError("Şifreniz en az 8 karakter olmalıdır.");
       return;
     }
 
@@ -124,14 +124,14 @@ export default function KayitPage() {
               type="password"
               autoComplete="new-password"
               required
-              minLength={6}
+              minLength={8}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              placeholder="En az 6 karakter"
+              placeholder="En az 8 karakter"
               className="mt-1.5 w-full rounded-xl border border-[#E2E8F0] bg-white px-3.5 py-2.5 text-sm text-[#0F172A] placeholder:text-slate-400 focus:border-[#059669] focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
             />
             <p className="mt-1 text-xs text-slate-500">
-              Şifreniz en az 6 karakter olmalı; güvenli şekilde şifrelenerek saklanır.
+              Şifreniz en az 8 karakter olmalı; güvenli şekilde şifrelenerek saklanır.
             </p>
           </div>
 

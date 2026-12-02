@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { getCurrentSession } from "@/lib/auth";
+import { unauthorizedResponse } from "@/lib/apiHelpers";
 import { simulationRequestSchema } from "@/lib/validation";
 import { defaultPricesFor, runWhatIfComparison } from "@/lib/energyEngine";
 import {
@@ -14,12 +15,7 @@ import { toPhysicsInput } from "@/lib/classroomModel";
 
 export async function GET() {
   const session = await getCurrentSession();
-  if (!session) {
-    return NextResponse.json(
-      { error: "Bu işlem için giriş yapmanız gerekiyor." },
-      { status: 401 }
-    );
-  }
+  if (!session) return unauthorizedResponse();
 
   const [simulations, quota] = await Promise.all([
     prisma.simulation.findMany({
@@ -40,12 +36,7 @@ export async function GET() {
 
 export async function POST(request: Request) {
   const session = await getCurrentSession();
-  if (!session) {
-    return NextResponse.json(
-      { error: "Bu işlem için giriş yapmanız gerekiyor." },
-      { status: 401 }
-    );
-  }
+  if (!session) return unauthorizedResponse();
 
   try {
     // 1. Sunucu tarafında kota kontrolü (usage_logs son 24 saat)

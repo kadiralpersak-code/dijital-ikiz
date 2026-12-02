@@ -1,6 +1,8 @@
 import { SignJWT, jwtVerify } from "jose";
 import bcrypt from "bcryptjs";
 import { cookies } from "next/headers";
+import { cache } from "react";
+import { prisma } from "./prisma";
 
 export const SESSION_COOKIE_NAME = "ekosinif_session";
 const SESSION_MAX_AGE_SECONDS = 60 * 60 * 24 * 7; // 7 gün
@@ -9,7 +11,16 @@ export interface SessionPayload {
   userId: string;
   email: string;
   fullName: string;
+  /** Kullanıcının tokenVersion değeri; çıkışta artırılır */
+  tokenVersion: number;
 }
+
+/**
+ * Kullanıcı bulunamadığında da bcrypt karşılaştırması yapmak için sahte hash.
+ * Böylece yanıt süresinden e-posta adresinin kayıtlı olup olmadığı anlaşılamaz.
+ */
+const DUMMY_PASSWORD_HASH =
+  "$2b$12$KP5s4mBeIubfzyowUF2oH.RiX04JYZAVTWq3BBS69GLL9peF3vCcS";
 
 function getAuthSecret(): Uint8Array {
   const secret = process.env.AUTH_SECRET;
@@ -27,9 +38,13 @@ export async function hashPassword(plainPassword: string): Promise<string> {
 
 export async function verifyPassword(
   plainPassword: string,
-  passwordHash: string
+  passwordHash: string | null
 ): Promise<boolean> {
-  return bcrypt.compare(plainPassword, passwordHash);
+  const matches = await bcrypt.compare(
+    plainPassword,
+    passwordHash ?? DUMMY_PASSWORD_HASH
+  );
+  return passwordHash !== null && matches;
 }
 
 export async function createSessionToken(
@@ -38,6 +53,7 @@ export async function createSessionToken(
   return new SignJWT({
     email: payload.email,
     fullName: payload.fullName,
+    ver: payload.tokenVersion,
   })
     .setProtectedHeader({ alg: "HS256" })
     .setSubject(payload.userId)
@@ -62,6 +78,8 @@ export async function verifySessionToken(
       userId: payload.sub,
       email: payload.email,
       fullName: payload.fullName,
+      // Bu özellikten önce verilen çerezlerde "ver" yoktur; 0 kabul edilir
+      tokenVersion: typeof payload.ver === "number" ? payload.ver : 0,
     };
   } catch {
     return null;
@@ -90,9 +108,39 @@ export async function clearSessionCookie(): Promise<void> {
   });
 }
 
-export async function getCurrentSession(): Promise<SessionPayload | null> {
-  const cookieStore = await cookies();
-  const token = cookieStore.get(SESSION_COOKIE_NAME)?.value;
-  if (!token) return null;
-  return verifySessionToken(token);
+/**
+ * Çerezdeki oturumu doğrular ve veritabanıyla karşılaştırır: kullanıcı silinmişse
+ * veya çıkış yapılarak tokenVersion artırılmışsa oturum geçersizdir.
+ * Aynı istek içinde tekrar çağrıldığında sonuç önbellekten gelir.
+ */
+export const getCurrentSession = cache(
+  async (): Promise<SessionPayload | null> => {
+    const cookieStore = await cookies();
+    const token = cookieStore.get(SESSION_COOKIE_NAME)?.value;
+    if (!token) return null;
+
+    const payload = await verifySessionToken(token);
+    if (!payload) return null;
+
+    const user = await prisma.user.findUnique({
+      where: { id: payload.userId },
+      select: { email: true, fullName: true, tokenVersion: true },
+    });
+    if (!user || user.tokenVersion !== payload.tokenVersion) return null;
+
+    return {
+      userId: payload.userId,
+      email: user.email,
+      fullName: user.fullName,
+      tokenVersion: user.tokenVersion,
+    };
+  }
+);
+
+/** Kullanıcının tüm cihazlardaki oturumlarını geçersiz kılar. */
+export async function revokeAllSessions(userId: string): Promise<void> {
+  await prisma.user.update({
+    where: { id: userId },
+    data: { tokenVersion: { increment: 1 } },
+  });
 }

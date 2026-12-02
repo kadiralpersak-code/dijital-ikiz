@@ -1,17 +1,13 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getCurrentSession } from "@/lib/auth";
+import { unauthorizedResponse } from "@/lib/apiHelpers";
 import { classroomSchema } from "@/lib/validation";
 import { toClassroomData } from "@/lib/classroomModel";
 
 export async function GET() {
   const session = await getCurrentSession();
-  if (!session) {
-    return NextResponse.json(
-      { error: "Bu işlem için giriş yapmanız gerekiyor." },
-      { status: 401 }
-    );
-  }
+  if (!session) return unauthorizedResponse();
 
   const classrooms = await prisma.classroom.findMany({
     where: { userId: session.userId },
@@ -28,12 +24,7 @@ export async function GET() {
 
 export async function POST(request: Request) {
   const session = await getCurrentSession();
-  if (!session) {
-    return NextResponse.json(
-      { error: "Bu işlem için giriş yapmanız gerekiyor." },
-      { status: 401 }
-    );
-  }
+  if (!session) return unauthorizedResponse();
 
   try {
     const body = await request.json();

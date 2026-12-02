@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getCurrentSession } from "@/lib/auth";
+import { isValidUuid, notFoundResponse, unauthorizedResponse } from "@/lib/apiHelpers";
 import { energyBillSchema } from "@/lib/validation";
 import { computeActualTotalKwh } from "@/lib/classroomModel";
 import { HEATING_STYLE_LABELS } from "@/lib/constants";
@@ -18,14 +19,10 @@ async function findOwnedClassroom(id: string, userId: string) {
 
 export async function GET(_request: Request, context: RouteContext) {
   const session = await getCurrentSession();
-  if (!session) {
-    return NextResponse.json(
-      { error: "Bu işlem için giriş yapmanız gerekiyor." },
-      { status: 401 }
-    );
-  }
+  if (!session) return unauthorizedResponse();
 
   const { id } = await context.params;
+  if (!isValidUuid(id)) return notFoundResponse("Kayıt bulunamadı.");
   const classroom = await findOwnedClassroom(id, session.userId);
   if (!classroom) {
     return NextResponse.json(
@@ -44,14 +41,10 @@ export async function GET(_request: Request, context: RouteContext) {
 /** Aynı ay için tekrar gönderilirse mevcut fatura güncellenir. */
 export async function POST(request: Request, context: RouteContext) {
   const session = await getCurrentSession();
-  if (!session) {
-    return NextResponse.json(
-      { error: "Bu işlem için giriş yapmanız gerekiyor." },
-      { status: 401 }
-    );
-  }
+  if (!session) return unauthorizedResponse();
 
   const { id } = await context.params;
+  if (!isValidUuid(id)) return notFoundResponse("Kayıt bulunamadı.");
   const classroom = await findOwnedClassroom(id, session.userId);
   if (!classroom) {
     return NextResponse.json(

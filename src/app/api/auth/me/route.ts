@@ -9,5 +9,11 @@ export async function GET() {
       { status: 401 }
     );
   }
-  return NextResponse.json({ user: session });
+  return NextResponse.json({
+    user: {
+      userId: session.userId,
+      email: session.email,
+      fullName: session.fullName,
+    },
+  });
 }

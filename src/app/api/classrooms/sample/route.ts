@@ -1,17 +1,13 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getCurrentSession } from "@/lib/auth";
+import { unauthorizedResponse } from "@/lib/apiHelpers";
 import { SAMPLE_CLASSROOM_DATA } from "@/lib/constants";
 import { toClassroomData } from "@/lib/classroomModel";
 
 export async function POST() {
   const session = await getCurrentSession();
-  if (!session) {
-    return NextResponse.json(
-      { error: "Bu işlem için giriş yapmanız gerekiyor." },
-      { status: 401 }
-    );
-  }
+  if (!session) return unauthorizedResponse();
 
   try {
     const existingCount = await prisma.classroom.count({

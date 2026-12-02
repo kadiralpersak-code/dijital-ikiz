@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getCurrentSession } from "@/lib/auth";
+import { isValidUuid, notFoundResponse, unauthorizedResponse } from "@/lib/apiHelpers";
 import { classroomSchema } from "@/lib/validation";
 import { toClassroomData } from "@/lib/classroomModel";
 
@@ -10,14 +11,10 @@ interface RouteContext {
 
 export async function GET(_request: Request, context: RouteContext) {
   const session = await getCurrentSession();
-  if (!session) {
-    return NextResponse.json(
-      { error: "Bu işlem için giriş yapmanız gerekiyor." },
-      { status: 401 }
-    );
-  }
+  if (!session) return unauthorizedResponse();
 
   const { id } = await context.params;
+  if (!isValidUuid(id)) return notFoundResponse("Kayıt bulunamadı.");
   const classroom = await prisma.classroom.findFirst({
     where: { id, userId: session.userId },
   });
@@ -34,14 +31,10 @@ export async function GET(_request: Request, context: RouteContext) {
 
 export async function PUT(request: Request, context: RouteContext) {
   const session = await getCurrentSession();
-  if (!session) {
-    return NextResponse.json(
-      { error: "Bu işlem için giriş yapmanız gerekiyor." },
-      { status: 401 }
-    );
-  }
+  if (!session) return unauthorizedResponse();
 
   const { id } = await context.params;
+  if (!isValidUuid(id)) return notFoundResponse("Kayıt bulunamadı.");
   const existing = await prisma.classroom.findFirst({
     where: { id, userId: session.userId },
   });
@@ -80,14 +73,10 @@ export async function PUT(request: Request, context: RouteContext) {
 
 export async function DELETE(_request: Request, context: RouteContext) {
   const session = await getCurrentSession();
-  if (!session) {
-    return NextResponse.json(
-      { error: "Bu işlem için giriş yapmanız gerekiyor." },
-      { status: 401 }
-    );
-  }
+  if (!session) return unauthorizedResponse();
 
   const { id } = await context.params;
+  if (!isValidUuid(id)) return notFoundResponse("Kayıt bulunamadı.");
   const existing = await prisma.classroom.findFirst({
     where: { id, userId: session.userId },
   });

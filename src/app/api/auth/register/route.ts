@@ -6,6 +6,12 @@ import {
   hashPassword,
   setSessionCookie,
 } from "@/lib/auth";
+import {
+  getClientIp,
+  isRegisterRateLimited,
+  recordAuthAttempt,
+  REGISTER_RATE_LIMIT_MESSAGE,
+} from "@/lib/rateLimit";
 
 const registerSchema = z.object({
   fullName: z
@@ -20,7 +26,7 @@ const registerSchema = z.object({
     .email("Lütfen geçerli bir e-posta adresi girin."),
   password: z
     .string()
-    .min(6, "Şifre en az 6 karakter olmalıdır.")
+    .min(8, "Şifre en az 8 karakter olmalıdır.")
     .max(100, "Şifre en fazla 100 karakter olabilir."),
 });
 
@@ -36,6 +42,14 @@ export async function POST(request: Request) {
     }
 
     const { fullName, email, password } = parsed.data;
+    const ip = getClientIp(request);
+
+    if (await isRegisterRateLimited(ip)) {
+      return NextResponse.json(
+        { error: REGISTER_RATE_LIMIT_MESSAGE },
+        { status: 429, headers: { "Retry-After": "3600" } }
+      );
+    }
 
     const existing = await prisma.user.findUnique({ where: { email } });
     if (existing) {
@@ -57,6 +71,7 @@ export async function POST(request: Request) {
         fullName: true,
         email: true,
         createdAt: true,
+        tokenVersion: true,
       },
     });
 
@@ -64,10 +79,22 @@ export async function POST(request: Request) {
       userId: user.id,
       email: user.email,
       fullName: user.fullName,
+      tokenVersion: user.tokenVersion,
     });
     await setSessionCookie(token);
+    await recordAuthAttempt("REGISTER", email, ip, true);
 
-    return NextResponse.json({ user }, { status: 201 });
+    return NextResponse.json(
+      {
+        user: {
+          id: user.id,
+          fullName: user.fullName,
+          email: user.email,
+          createdAt: user.createdAt,
+        },
+      },
+      { status: 201 }
+    );
   } catch (error) {
     console.error("Kayıt hatası:", error);
     return NextResponse.json(

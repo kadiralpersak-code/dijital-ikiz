@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { ArrowLeft, Flame } from "lucide-react";
 import { getCurrentSession } from "@/lib/auth";
+import { isValidUuid } from "@/lib/apiHelpers";
 import { prisma } from "@/lib/prisma";
 import { ClassroomForm } from "@/components/ClassroomForm";
 import { parseDigitalDevices, toPhysicsInput } from "@/lib/classroomModel";
@@ -23,6 +24,9 @@ export default async function SinifDuzenlePage({ params }: PageProps) {
   }
 
   const { id } = await params;
+  if (!isValidUuid(id)) {
+    notFound();
+  }
   const classroom = await prisma.classroom.findFirst({
     where: { id, userId: session.userId },
   });

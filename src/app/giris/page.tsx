@@ -4,11 +4,12 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { FormEvent, Suspense, useState } from "react";
 import { LogIn, AlertCircle, Leaf } from "lucide-react";
+import { safeRedirectPath } from "@/lib/safeRedirect";
 
 function LoginFormContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const redirectPath = searchParams.get("yonlendir") || "/panel";
+  const redirectPath = searchParams.get("yonlendir");
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -34,8 +35,7 @@ function LoginFormContent() {
         return;
       }
 
-      const safeRedirect = redirectPath.startsWith("/") ? redirectPath : "/panel";
-      router.push(safeRedirect);
+      router.push(safeRedirectPath(redirectPath));
       router.refresh();
     } catch {
       setError("Sunucuya bağlanırken bir hata oluştu. Lütfen tekrar deneyin.");
