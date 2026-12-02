@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
-import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { getCurrentSession } from "@/lib/auth";
 import { SAMPLE_CLASSROOM_DATA } from "@/lib/constants";
+import { toClassroomData } from "@/lib/classroomModel";
 
 export async function POST() {
   const session = await getCurrentSession();
@@ -29,19 +29,7 @@ export async function POST() {
     const classroom = await prisma.classroom.create({
       data: {
         userId: session.userId,
-        name: uniqueName,
-        areaM2: SAMPLE_CLASSROOM_DATA.areaM2,
-        ceilingHeightM: SAMPLE_CLASSROOM_DATA.ceilingHeightM,
-        windowCount: SAMPLE_CLASSROOM_DATA.windowCount,
-        singleWindowAreaM2: SAMPLE_CLASSROOM_DATA.singleWindowAreaM2,
-        windowType: SAMPLE_CLASSROOM_DATA.windowType,
-        heatingStyle: SAMPLE_CLASSROOM_DATA.heatingStyle,
-        lampCount: SAMPLE_CLASSROOM_DATA.lampCount,
-        lampType: SAMPLE_CLASSROOM_DATA.lampType,
-        lampDailyHours: SAMPLE_CLASSROOM_DATA.lampDailyHours,
-        digitalDevices:
-          SAMPLE_CLASSROOM_DATA.digitalDevices as unknown as Prisma.InputJsonValue,
-        actualMonthlyEnergyKwh: SAMPLE_CLASSROOM_DATA.actualMonthlyEnergyKwh,
+        ...toClassroomData({ ...SAMPLE_CLASSROOM_DATA, name: uniqueName }),
       },
     });
 

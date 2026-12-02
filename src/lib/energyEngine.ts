@@ -1,18 +1,48 @@
-import type { HeatingStyle, LampType, WindowType } from "@prisma/client";
+import type {
+  ClimateRegion,
+  FacadeOrientation,
+  FloorPosition,
+  HeatingStyle,
+  LampType,
+  WallInsulation,
+  WindowType,
+} from "@prisma/client";
 import {
-  AIR_CHANGE_RATE_PER_HOUR,
   AIR_HEAT_CAPACITY_FACTOR,
+  CLIMATE_REGION_LABELS,
   ELECTRICITY_CO2_KG_PER_KWH,
   EXTERIOR_WALL_RATIO,
-  HEATING_HOURS_PER_DAY,
+  FACADE_ORIENTATION_LABELS,
+  FLOOR_POSITION_LABELS,
+  FRESH_AIR_PER_STUDENT_M3H,
+  GROUND_TEMP_FACTOR,
   HEATING_STYLE_LABELS,
   INTERNAL_HEAT_GAIN_UTILIZATION,
   LAMP_TYPE_LABELS,
+  LESSON_HOURS_PER_DAY,
+  PERSON_SENSIBLE_HEAT_W,
+  ROOF_TEMP_FACTOR,
   SCHOOL_DAYS_PER_MONTH,
-  WALL_U_VALUE,
+  SCHOOL_MONTHS,
+  SOLAR_SHADING_FACTOR,
+  WALL_INSULATION_LABELS,
   WINDOW_TYPE_LABELS,
   type DigitalDevice,
 } from "./constants";
+
+/** Sonuç nesnesinin yapısı değiştiğinde artırılır; eski kayıtlar ayrıntılı gösterilmez. */
+export const ENGINE_MODEL_VERSION = 2;
+
+export interface ActualConsumption {
+  /** Elektrik faturası (kWh) */
+  electricKwh: number;
+  /** Yakıt faturasının enerji karşılığı (kWh) */
+  fuelKwh: number;
+  /** Toplam gerçek tüketim (kWh) */
+  totalKwh: number;
+  /** Isıtma ve elektrik ayrı ayrı biliniyor mu? */
+  hasBreakdown: boolean;
+}
 
 export interface ClassroomPhysicsInput {
   areaM2: number;
@@ -25,7 +55,13 @@ export interface ClassroomPhysicsInput {
   lampType: LampType;
   lampDailyHours: number;
   digitalDevices: DigitalDevice[];
-  actualMonthlyEnergyKwh: number;
+  studentCount: number;
+  heatingHoursPerDay: number;
+  floorPosition: FloorPosition;
+  wallInsulation: WallInsulation;
+  facadeOrientation: FacadeOrientation;
+  climateRegion: ClimateRegion;
+  actual: ActualConsumption;
 }
 
 export interface SimulationConditions {
@@ -39,39 +75,77 @@ export interface WhatIfOptions {
   lowerTempBy2C?: boolean;
 }
 
+export type DeviationSeverity = "NORMAL" | "WARNING" | "CRITICAL" | "EFFICIENT";
+
 export interface EnergyCalculationResult {
   deltaTempC: number;
   windowAreaM2: number;
   netExteriorWallAreaM2: number;
   volumeM3: number;
+  // Kayıplar (W)
   windowHeatLossW: number;
   wallHeatLossW: number;
+  roofHeatLossW: number;
+  floorHeatLossW: number;
   conductionHeatLossW: number;
+  infiltrationHeatLossW: number;
+  occupancyVentilationHeatLossW: number;
   ventilationHeatLossW: number;
+  // Kazançlar (W, ısıtma süresine yayılmış ortalama)
+  peopleHeatGainW: number;
+  equipmentHeatGainW: number;
+  solarHeatGainW: number;
+  totalHeatGainW: number;
   internalHeatGainW: number;
   netHeatingPowerW: number;
+  // Aylık enerji (kWh)
   estimatedMonthlyHeatingKwh: number;
   estimatedMonthlyLightingKwh: number;
   estimatedMonthlyDevicesKwh: number;
   estimatedMonthlyElectricKwh: number;
   estimatedMonthlyTotalKwh: number;
+  // Gerçek fatura karşılaştırması
   actualMonthlyEnergyKwh: number;
   actualVsEstimatedDiffKwh: number;
   actualVsEstimatedDiffPercent: number;
-  deviationSeverity: "NORMAL" | "WARNING" | "CRITICAL" | "EFFICIENT";
+  deviationSeverity: DeviationSeverity;
   deviationDiagnosis: string;
+  // Karbon
   monthlyCo2Kg: number;
   annualCo2Kg: number;
 }
 
+export interface SeasonMonth {
+  key: string;
+  label: string;
+  weight: number;
+  outdoorTempC: number;
+  heatingKwh: number;
+  electricKwh: number;
+  totalKwh: number;
+  co2Kg: number;
+}
+
+export interface SeasonEstimate {
+  months: SeasonMonth[];
+  heatingKwh: number;
+  electricKwh: number;
+  totalKwh: number;
+  co2Kg: number;
+}
+
 export interface WhatIfComparisonResult {
+  modelVersion: number;
   baseline: EnergyCalculationResult;
   improved: EnergyCalculationResult;
+  baselineSeason: SeasonEstimate;
+  improvedSeason: SeasonEstimate;
   scenarioLabel: string;
   hasWhatIf: boolean;
   monthlySavedKwh: number;
   monthlySavedPercent: number;
   monthlySavedCo2Kg: number;
+  annualSavedKwh: number;
   annualSavedCo2Kg: number;
 }
 
@@ -79,13 +153,31 @@ function round2(value: number): number {
   return Math.round(value * 100) / 100;
 }
 
+function severityFor(diffPercent: number): DeviationSeverity {
+  if (diffPercent >= 25) return "CRITICAL";
+  if (diffPercent >= 10) return "WARNING";
+  if (diffPercent <= -10) return "EFFICIENT";
+  return "NORMAL";
+}
+
+function percentDiff(actual: number, estimated: number): number | null {
+  if (estimated <= 0) return null;
+  return round2(((actual - estimated) / estimated) * 100);
+}
+
 export function buildDeviationDiagnosis(
   actualKwh: number,
-  estimatedKwh: number
+  estimatedKwh: number,
+  breakdown?: {
+    actualHeatingKwh: number;
+    estimatedHeatingKwh: number;
+    actualElectricKwh: number;
+    estimatedElectricKwh: number;
+  }
 ): {
   diffKwh: number;
   diffPercent: number;
-  severity: "NORMAL" | "WARNING" | "CRITICAL" | "EFFICIENT";
+  severity: DeviationSeverity;
   message: string;
 } {
   const diffKwh = round2(actualKwh - estimatedKwh);
@@ -100,50 +192,96 @@ export function buildDeviationDiagnosis(
   }
 
   const diffPercent = round2((diffKwh / estimatedKwh) * 100);
+  const severity = severityFor(diffPercent);
+  const abs = Math.abs(diffPercent).toFixed(1);
 
-  if (diffPercent >= 25) {
-    return {
-      diffKwh,
-      diffPercent,
-      severity: "CRITICAL",
-      message: `Gerçek tüketiminiz teorik modelden %${Math.abs(diffPercent).toFixed(1)} yüksek (${diffKwh.toFixed(1)} kWh fazlalık): Ciddi yalıtım kaçağı, pencere fitil aşınması veya ders dışı açık bırakılan cihazlar olabilir.`,
-    };
+  let message: string;
+  if (severity === "CRITICAL") {
+    message = `Gerçek tüketiminiz teorik modelden %${abs} yüksek (${diffKwh.toFixed(1)} kWh fazlalık): Ciddi yalıtım kaçağı, pencere fitil aşınması veya ders dışı açık bırakılan cihazlar olabilir.`;
+  } else if (severity === "WARNING") {
+    message = `Gerçek tüketiminiz teorik modelden %${abs} yüksek (${diffKwh.toFixed(1)} kWh fazlalık): Yalıtım kaçağı, gereksiz havalandırma veya ders dışı açık bırakılan lamba/cihazlar olabilir.`;
+  } else if (severity === "EFFICIENT") {
+    message = `Gerçek tüketiminiz teorik modelden %${abs} düşük (${Math.abs(diffKwh).toFixed(1)} kWh tasarruf): Sınıfınız güneş kazancı, komşu sınıf yalıtımı veya bilinçli kullanım sayesinde verimli çalışıyor.`;
+  } else {
+    message = `Gerçek tüketiminiz teorik modelle büyük ölçüde uyumlu (%${abs} sapma).`;
   }
 
-  if (diffPercent >= 10) {
-    return {
-      diffKwh,
-      diffPercent,
-      severity: "WARNING",
-      message: `Gerçek tüketiminiz teorik modelden %${Math.abs(diffPercent).toFixed(1)} yüksek (${diffKwh.toFixed(1)} kWh fazlalık): Yalıtım kaçağı, gereksiz havalandırma veya ders dışı açık bırakılan lamba/cihazlar olabilir.`,
-    };
+  if (breakdown) {
+    const heatingPct = percentDiff(
+      breakdown.actualHeatingKwh,
+      breakdown.estimatedHeatingKwh
+    );
+    const electricPct = percentDiff(
+      breakdown.actualElectricKwh,
+      breakdown.estimatedElectricKwh
+    );
+    const parts: string[] = [];
+    if (heatingPct !== null) {
+      parts.push(`ısıtmada %${heatingPct > 0 ? "+" : ""}${heatingPct.toFixed(1)}`);
+    }
+    if (electricPct !== null) {
+      parts.push(`elektrikte %${electricPct > 0 ? "+" : ""}${electricPct.toFixed(1)}`);
+    }
+    if (parts.length > 0) {
+      message += ` Ayrıntı: ${parts.join(", ")} sapma.`;
+      if (
+        heatingPct !== null &&
+        electricPct !== null &&
+        Math.max(heatingPct, electricPct) >= 10
+      ) {
+        message +=
+          heatingPct >= electricPct
+            ? " Fark daha çok ısıtmadan geliyor: pencere fitilleri, termostat ayarı ve kapı/pencere açık kalma süresini kontrol edin."
+            : " Fark daha çok elektrikten geliyor: teneffüste ve ders sonrasında açık kalan lamba ve cihazları kontrol edin.";
+      }
+    }
   }
 
-  if (diffPercent <= -10) {
-    return {
-      diffKwh,
-      diffPercent,
-      severity: "EFFICIENT",
-      message: `Gerçek tüketiminiz teorik modelden %${Math.abs(diffPercent).toFixed(1)} düşük (${Math.abs(diffKwh).toFixed(1)} kWh tasarruf): Sınıfınız güneş kazancı, komşu sınıf yalıtımı veya bilinçli kullanım sayesinde verimli çalışıyor.`,
-    };
-  }
-
-  return {
-    diffKwh,
-    diffPercent,
-    severity: "NORMAL",
-    message: `Gerçek tüketiminiz teorik modelle büyük ölçüde uyumlu (%${Math.abs(diffPercent).toFixed(1)} sapma).`,
-  };
+  return { diffKwh, diffPercent, severity, message };
 }
 
-export function calculateClassroomEnergy(
+interface HeatBalance {
+  deltaTempC: number;
+  heatingHours: number;
+  volumeM3: number;
+  windowAreaM2: number;
+  netExteriorWallAreaM2: number;
+  windowHeatLossW: number;
+  wallHeatLossW: number;
+  roofHeatLossW: number;
+  floorHeatLossW: number;
+  conductionHeatLossW: number;
+  infiltrationHeatLossW: number;
+  occupancyVentilationHeatLossW: number;
+  ventilationHeatLossW: number;
+  peopleHeatGainW: number;
+  equipmentHeatGainW: number;
+  solarHeatGainW: number;
+  totalHeatGainW: number;
+  internalHeatGainW: number;
+  netHeatingPowerW: number;
+  lightingKwh: number;
+  devicesKwh: number;
+  electricKwh: number;
+  heatingKwh: number;
+  co2Kg: number;
+}
+
+/** Tek bir dış sıcaklık için sınıfın ısı dengesini ve aylık enerji ihtiyacını hesaplar. */
+function computeHeatBalance(
   classroom: ClassroomPhysicsInput,
-  conditions: SimulationConditions
-): EnergyCalculationResult {
-  const deltaTempC = Math.max(
-    0,
-    conditions.targetIndoorTempC - conditions.outdoorTempC
-  );
+  outdoorTempC: number,
+  targetIndoorTempC: number
+): HeatBalance {
+  const deltaTempC = Math.max(0, targetIndoorTempC - outdoorTempC);
+  const heatingHours = Math.max(1, classroom.heatingHoursPerDay);
+  // Isıtma süresinin ne kadarında sınıf dolu?
+  const occupancyRatio = Math.min(1, LESSON_HOURS_PER_DAY / heatingHours);
+
+  const windowMeta = WINDOW_TYPE_LABELS[classroom.windowType];
+  const insulation = WALL_INSULATION_LABELS[classroom.wallInsulation];
+  const floorMeta = FLOOR_POSITION_LABELS[classroom.floorPosition];
+  const heatingMeta = HEATING_STYLE_LABELS[classroom.heatingStyle];
 
   // Geometri
   const volumeM3 = classroom.areaM2 * classroom.ceilingHeightM;
@@ -156,101 +294,199 @@ export function calculateClassroomEnergy(
     grossExteriorWallAreaM2 - windowAreaM2
   );
 
-  // Isı kayıpları (Watt)
-  const windowU = WINDOW_TYPE_LABELS[classroom.windowType].uValue;
-  const windowHeatLossW = windowAreaM2 * windowU * deltaTempC;
-  const wallHeatLossW = netExteriorWallAreaM2 * WALL_U_VALUE * deltaTempC;
-  const conductionHeatLossW = windowHeatLossW + wallHeatLossW;
+  // İletim kayıpları (W) — Q = U · A · ΔT
+  const windowHeatLossW = windowAreaM2 * windowMeta.uValue * deltaTempC;
+  const wallHeatLossW = netExteriorWallAreaM2 * insulation.wallU * deltaTempC;
+  const roofHeatLossW = floorMeta.hasRoof
+    ? classroom.areaM2 * insulation.roofU * deltaTempC * ROOF_TEMP_FACTOR
+    : 0;
+  const floorHeatLossW = floorMeta.hasFloor
+    ? classroom.areaM2 * insulation.floorU * deltaTempC * GROUND_TEMP_FACTOR
+    : 0;
+  const conductionHeatLossW =
+    windowHeatLossW + wallHeatLossW + roofHeatLossW + floorHeatLossW;
 
+  // Havalandırma kayıpları (W) — Q = 0,34 · V̇ · ΔT
+  const infiltrationHeatLossW =
+    AIR_HEAT_CAPACITY_FACTOR * volumeM3 * windowMeta.infiltrationAch * deltaTempC;
+  const freshAirM3h =
+    classroom.studentCount * FRESH_AIR_PER_STUDENT_M3H * occupancyRatio;
+  const occupancyVentilationHeatLossW =
+    AIR_HEAT_CAPACITY_FACTOR * freshAirM3h * deltaTempC;
   const ventilationHeatLossW =
-    AIR_HEAT_CAPACITY_FACTOR * volumeM3 * AIR_CHANGE_RATE_PER_HOUR * deltaTempC;
+    infiltrationHeatLossW + occupancyVentilationHeatLossW;
 
-  // Elektrik yükleri ve iç ısı kazancı
-  const lampWatt = LAMP_TYPE_LABELS[classroom.lampType].watt;
-  const totalLampPowerW = classroom.lampCount * lampWatt;
-  const totalDevicesPowerW = classroom.digitalDevices.reduce(
-    (sum, d) => sum + d.count * d.watt,
-    0
-  );
+  // Elektrik yükleri
+  const totalLampPowerW =
+    classroom.lampCount * LAMP_TYPE_LABELS[classroom.lampType].watt;
 
-  // İç ısı kazancı (aktif ders saatlerindeki elektrikli yüklerin ısıya dönüşen kısmı)
-  const effectiveLampGainW =
-    classroom.lampDailyHours > 0
-      ? totalLampPowerW * Math.min(1, classroom.lampDailyHours / HEATING_HOURS_PER_DAY)
-      : 0;
-  const effectiveDeviceGainW = classroom.digitalDevices.reduce(
+  // Isı kazançları (ısıtma süresine yayılmış ortalama W)
+  const peopleHeatGainW =
+    classroom.studentCount * PERSON_SENSIBLE_HEAT_W * occupancyRatio;
+  const lampGainW =
+    totalLampPowerW * Math.min(1, classroom.lampDailyHours / heatingHours);
+  const deviceGainW = classroom.digitalDevices.reduce(
     (sum, d) =>
-      sum +
-      d.count * d.watt * Math.min(1, d.daily_hours / HEATING_HOURS_PER_DAY),
+      sum + d.count * d.watt * Math.min(1, d.daily_hours / heatingHours),
     0
   );
-  const internalHeatGainW =
-    INTERNAL_HEAT_GAIN_UTILIZATION * (effectiveLampGainW + effectiveDeviceGainW);
+  const equipmentHeatGainW = lampGainW + deviceGainW;
+  const solarHeatGainW =
+    windowAreaM2 *
+    FACADE_ORIENTATION_LABELS[classroom.facadeOrientation].solarIrradianceW *
+    windowMeta.gValue *
+    SOLAR_SHADING_FACTOR;
+  const totalHeatGainW = peopleHeatGainW + equipmentHeatGainW + solarHeatGainW;
+  const internalHeatGainW = INTERNAL_HEAT_GAIN_UTILIZATION * totalHeatGainW;
 
   // Aylık elektrik tüketimi (kWh)
-  const estimatedMonthlyLightingKwh =
-    (SCHOOL_DAYS_PER_MONTH / 1000) *
-    (classroom.lampCount * lampWatt * classroom.lampDailyHours);
-
-  const estimatedMonthlyDevicesKwh =
+  const lightingKwh =
+    (SCHOOL_DAYS_PER_MONTH / 1000) * totalLampPowerW * classroom.lampDailyHours;
+  const devicesKwh =
     (SCHOOL_DAYS_PER_MONTH / 1000) *
     classroom.digitalDevices.reduce(
       (sum, d) => sum + d.count * d.watt * d.daily_hours,
       0
     );
+  const electricKwh = lightingKwh + devicesKwh;
 
-  const estimatedMonthlyElectricKwh =
-    estimatedMonthlyLightingKwh + estimatedMonthlyDevicesKwh;
-
-  // Aylık net ısıtma enerjisi (kWh)
+  // Aylık net ısıtma enerjisi (kWh) — kazan/cihaz ve dağıtım verimi dahil
   const netHeatingPowerW = Math.max(
     0,
     conductionHeatLossW + ventilationHeatLossW - internalHeatGainW
   );
-  const heatingMeta = HEATING_STYLE_LABELS[classroom.heatingStyle];
-  const estimatedMonthlyHeatingKwh =
-    (netHeatingPowerW * HEATING_HOURS_PER_DAY * SCHOOL_DAYS_PER_MONTH) /
-    (1000 * heatingMeta.efficiency);
+  const systemEfficiency =
+    heatingMeta.efficiency * heatingMeta.distributionEfficiency;
+  const heatingKwh =
+    (netHeatingPowerW * heatingHours * SCHOOL_DAYS_PER_MONTH) /
+    (1000 * systemEfficiency);
 
-  const estimatedMonthlyTotalKwh =
-    estimatedMonthlyHeatingKwh + estimatedMonthlyElectricKwh;
-
-  // Sapma analizi
-  const diagnosis = buildDeviationDiagnosis(
-    classroom.actualMonthlyEnergyKwh,
-    estimatedMonthlyTotalKwh
-  );
-
-  // Karbon ayak izi (kg CO₂)
-  const monthlyCo2Kg =
-    estimatedMonthlyHeatingKwh * heatingMeta.co2FactorKgPerKwh +
-    estimatedMonthlyElectricKwh * ELECTRICITY_CO2_KG_PER_KWH;
-  // Eğitim yılı ~9 ay aktif kabul edilir (yıllık okul karbon etkisi)
-  const annualCo2Kg = monthlyCo2Kg * 9;
+  const co2Kg =
+    heatingKwh * heatingMeta.co2FactorKgPerKwh +
+    electricKwh * ELECTRICITY_CO2_KG_PER_KWH;
 
   return {
-    deltaTempC: round2(deltaTempC),
-    windowAreaM2: round2(windowAreaM2),
-    netExteriorWallAreaM2: round2(netExteriorWallAreaM2),
-    volumeM3: round2(volumeM3),
-    windowHeatLossW: round2(windowHeatLossW),
-    wallHeatLossW: round2(wallHeatLossW),
-    conductionHeatLossW: round2(conductionHeatLossW),
-    ventilationHeatLossW: round2(ventilationHeatLossW),
-    internalHeatGainW: round2(internalHeatGainW),
-    netHeatingPowerW: round2(netHeatingPowerW),
-    estimatedMonthlyHeatingKwh: round2(estimatedMonthlyHeatingKwh),
-    estimatedMonthlyLightingKwh: round2(estimatedMonthlyLightingKwh),
-    estimatedMonthlyDevicesKwh: round2(estimatedMonthlyDevicesKwh),
-    estimatedMonthlyElectricKwh: round2(estimatedMonthlyElectricKwh),
-    estimatedMonthlyTotalKwh: round2(estimatedMonthlyTotalKwh),
-    actualMonthlyEnergyKwh: round2(classroom.actualMonthlyEnergyKwh),
+    deltaTempC,
+    heatingHours,
+    volumeM3,
+    windowAreaM2,
+    netExteriorWallAreaM2,
+    windowHeatLossW,
+    wallHeatLossW,
+    roofHeatLossW,
+    floorHeatLossW,
+    conductionHeatLossW,
+    infiltrationHeatLossW,
+    occupancyVentilationHeatLossW,
+    ventilationHeatLossW,
+    peopleHeatGainW,
+    equipmentHeatGainW,
+    solarHeatGainW,
+    totalHeatGainW,
+    internalHeatGainW,
+    netHeatingPowerW,
+    lightingKwh,
+    devicesKwh,
+    electricKwh,
+    heatingKwh,
+    co2Kg,
+  };
+}
+
+export function calculateClassroomEnergy(
+  classroom: ClassroomPhysicsInput,
+  conditions: SimulationConditions
+): EnergyCalculationResult {
+  const b = computeHeatBalance(
+    classroom,
+    conditions.outdoorTempC,
+    conditions.targetIndoorTempC
+  );
+  const totalKwh = b.heatingKwh + b.electricKwh;
+
+  // Sapma analizi (yakıt ayrı faturalanıyorsa ısıtma/elektrik ayrıntısı da verilir)
+  const actual = classroom.actual;
+  const diagnosis = buildDeviationDiagnosis(
+    actual.totalKwh,
+    totalKwh,
+    actual.hasBreakdown && HEATING_STYLE_LABELS[classroom.heatingStyle].fuel
+      ? {
+          actualHeatingKwh: actual.fuelKwh,
+          estimatedHeatingKwh: b.heatingKwh,
+          actualElectricKwh: actual.electricKwh,
+          estimatedElectricKwh: b.electricKwh,
+        }
+      : undefined
+  );
+
+  return {
+    deltaTempC: round2(b.deltaTempC),
+    windowAreaM2: round2(b.windowAreaM2),
+    netExteriorWallAreaM2: round2(b.netExteriorWallAreaM2),
+    volumeM3: round2(b.volumeM3),
+    windowHeatLossW: round2(b.windowHeatLossW),
+    wallHeatLossW: round2(b.wallHeatLossW),
+    roofHeatLossW: round2(b.roofHeatLossW),
+    floorHeatLossW: round2(b.floorHeatLossW),
+    conductionHeatLossW: round2(b.conductionHeatLossW),
+    infiltrationHeatLossW: round2(b.infiltrationHeatLossW),
+    occupancyVentilationHeatLossW: round2(b.occupancyVentilationHeatLossW),
+    ventilationHeatLossW: round2(b.ventilationHeatLossW),
+    peopleHeatGainW: round2(b.peopleHeatGainW),
+    equipmentHeatGainW: round2(b.equipmentHeatGainW),
+    solarHeatGainW: round2(b.solarHeatGainW),
+    totalHeatGainW: round2(b.totalHeatGainW),
+    internalHeatGainW: round2(b.internalHeatGainW),
+    netHeatingPowerW: round2(b.netHeatingPowerW),
+    estimatedMonthlyHeatingKwh: round2(b.heatingKwh),
+    estimatedMonthlyLightingKwh: round2(b.lightingKwh),
+    estimatedMonthlyDevicesKwh: round2(b.devicesKwh),
+    estimatedMonthlyElectricKwh: round2(b.electricKwh),
+    estimatedMonthlyTotalKwh: round2(totalKwh),
+    actualMonthlyEnergyKwh: round2(actual.totalKwh),
     actualVsEstimatedDiffKwh: diagnosis.diffKwh,
     actualVsEstimatedDiffPercent: diagnosis.diffPercent,
     deviationSeverity: diagnosis.severity,
     deviationDiagnosis: diagnosis.message,
-    monthlyCo2Kg: round2(monthlyCo2Kg),
-    annualCo2Kg: round2(annualCo2Kg),
+    monthlyCo2Kg: round2(b.co2Kg),
+    annualCo2Kg: estimateSeason(classroom, conditions.targetIndoorTempC).co2Kg,
+  };
+}
+
+/**
+ * Bölgenin aylık ortalama sıcaklıklarıyla eğitim yılı boyunca (Eylül–Haziran)
+ * tüketimi ay ay hesaplar. Eylül ve Haziran yarım ay sayılır.
+ */
+export function estimateSeason(
+  classroom: ClassroomPhysicsInput,
+  targetIndoorTempC: number
+): SeasonEstimate {
+  const temps = CLIMATE_REGION_LABELS[classroom.climateRegion].monthlyTempsC;
+
+  const months: SeasonMonth[] = SCHOOL_MONTHS.map((month, i) => {
+    const outdoorTempC = temps[i];
+    const b = computeHeatBalance(classroom, outdoorTempC, targetIndoorTempC);
+    return {
+      key: month.key,
+      label: month.label,
+      weight: month.weight,
+      outdoorTempC,
+      heatingKwh: round2(b.heatingKwh * month.weight),
+      electricKwh: round2(b.electricKwh * month.weight),
+      totalKwh: round2((b.heatingKwh + b.electricKwh) * month.weight),
+      co2Kg: round2(b.co2Kg * month.weight),
+    };
+  });
+
+  const sum = (key: "heatingKwh" | "electricKwh" | "totalKwh" | "co2Kg") =>
+    round2(months.reduce((acc, m) => acc + m[key], 0));
+
+  return {
+    months,
+    heatingKwh: sum("heatingKwh"),
+    electricKwh: sum("electricKwh"),
+    totalKwh: sum("totalKwh"),
+    co2Kg: sum("co2Kg"),
   };
 }
 
@@ -270,6 +506,7 @@ export function runWhatIfComparison(
   whatIf: WhatIfOptions = {}
 ): WhatIfComparisonResult {
   const baseline = calculateClassroomEnergy(classroom, conditions);
+  const baselineSeason = estimateSeason(classroom, conditions.targetIndoorTempC);
 
   const hasWhatIf = Boolean(
     whatIf.upgradeToIsicam || whatIf.upgradeToLed || whatIf.lowerTempBy2C
@@ -291,6 +528,9 @@ export function runWhatIfComparison(
   const improved = hasWhatIf
     ? calculateClassroomEnergy(modifiedClassroom, modifiedConditions)
     : baseline;
+  const improvedSeason = hasWhatIf
+    ? estimateSeason(modifiedClassroom, modifiedConditions.targetIndoorTempC)
+    : baselineSeason;
 
   const monthlySavedKwh = round2(
     Math.max(0, baseline.estimatedMonthlyTotalKwh - improved.estimatedMonthlyTotalKwh)
@@ -302,16 +542,25 @@ export function runWhatIfComparison(
   const monthlySavedCo2Kg = round2(
     Math.max(0, baseline.monthlyCo2Kg - improved.monthlyCo2Kg)
   );
-  const annualSavedCo2Kg = round2(monthlySavedCo2Kg * 9);
+  const annualSavedKwh = round2(
+    Math.max(0, baselineSeason.totalKwh - improvedSeason.totalKwh)
+  );
+  const annualSavedCo2Kg = round2(
+    Math.max(0, baselineSeason.co2Kg - improvedSeason.co2Kg)
+  );
 
   return {
+    modelVersion: ENGINE_MODEL_VERSION,
     baseline,
     improved,
+    baselineSeason,
+    improvedSeason,
     scenarioLabel: buildScenarioLabel(whatIf),
     hasWhatIf,
     monthlySavedKwh,
     monthlySavedPercent,
     monthlySavedCo2Kg,
+    annualSavedKwh,
     annualSavedCo2Kg,
   };
 }

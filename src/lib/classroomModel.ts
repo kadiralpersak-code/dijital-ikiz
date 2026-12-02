@@ -1,0 +1,112 @@
+import type { Classroom, HeatingStyle, Prisma } from "@prisma/client";
+import { HEATING_STYLE_LABELS, type DigitalDevice } from "./constants";
+import type { ActualConsumption, ClassroomPhysicsInput } from "./energyEngine";
+import { digitalDeviceSchema, type ClassroomInput } from "./validation";
+
+/** Veritabanındaki JSON cihaz listesini doğrulayarak okur; bozuk kayıtları atlar. */
+export function parseDigitalDevices(value: unknown): DigitalDevice[] {
+  if (!Array.isArray(value)) return [];
+  return value.flatMap((item) => {
+    const parsed = digitalDeviceSchema.safeParse(item);
+    return parsed.success ? [parsed.data] : [];
+  });
+}
+
+/** Elektrik (kWh) ve yakıt miktarından (m³ / kg) toplam gerçek tüketimi (kWh) hesaplar. */
+export function computeActualTotalKwh(
+  heatingStyle: HeatingStyle,
+  electricKwh: number,
+  fuelAmount: number
+): number {
+  const fuel = HEATING_STYLE_LABELS[heatingStyle].fuel;
+  const fuelKwh = fuel ? fuelAmount * fuel.kwhPerUnit : 0;
+  return Math.round((electricKwh + fuelKwh) * 100) / 100;
+}
+
+type ConsumptionFields = Pick<
+  Classroom,
+  | "heatingStyle"
+  | "actualMonthlyEnergyKwh"
+  | "actualMonthlyElectricKwh"
+  | "actualMonthlyFuelAmount"
+>;
+
+/**
+ * Gerçek tüketimi çözümler. Elektrik ve yakıt alanları boşsa (eski kayıt) yalnızca
+ * toplam değer kullanılır ve ısıtma/elektrik ayrıntısı verilmez.
+ */
+export function resolveActualConsumption(c: ConsumptionFields): ActualConsumption {
+  const fuel = HEATING_STYLE_LABELS[c.heatingStyle].fuel;
+  const isLegacy = c.actualMonthlyElectricKwh === 0 && c.actualMonthlyFuelAmount === 0;
+
+  if (isLegacy) {
+    return {
+      electricKwh: 0,
+      fuelKwh: 0,
+      totalKwh: c.actualMonthlyEnergyKwh,
+      hasBreakdown: false,
+    };
+  }
+
+  const fuelKwh = fuel ? c.actualMonthlyFuelAmount * fuel.kwhPerUnit : 0;
+  return {
+    electricKwh: c.actualMonthlyElectricKwh,
+    fuelKwh,
+    totalKwh: c.actualMonthlyElectricKwh + fuelKwh,
+    hasBreakdown: fuel !== null,
+  };
+}
+
+export function toPhysicsInput(c: Classroom): ClassroomPhysicsInput {
+  return {
+    areaM2: c.areaM2,
+    ceilingHeightM: c.ceilingHeightM,
+    windowCount: c.windowCount,
+    singleWindowAreaM2: c.singleWindowAreaM2,
+    windowType: c.windowType,
+    heatingStyle: c.heatingStyle,
+    lampCount: c.lampCount,
+    lampType: c.lampType,
+    lampDailyHours: c.lampDailyHours,
+    digitalDevices: parseDigitalDevices(c.digitalDevices),
+    studentCount: c.studentCount,
+    heatingHoursPerDay: c.heatingHoursPerDay,
+    floorPosition: c.floorPosition,
+    wallInsulation: c.wallInsulation,
+    facadeOrientation: c.facadeOrientation,
+    climateRegion: c.climateRegion,
+    actual: resolveActualConsumption(c),
+  };
+}
+
+/** Doğrulanmış form verisini veritabanı alanlarına çevirir (toplam kWh sunucuda hesaplanır). */
+export function toClassroomData(data: ClassroomInput) {
+  const hasFuel = HEATING_STYLE_LABELS[data.heatingStyle].fuel !== null;
+  const fuelAmount = hasFuel ? data.actualMonthlyFuelAmount : 0;
+  return {
+    name: data.name,
+    areaM2: data.areaM2,
+    ceilingHeightM: data.ceilingHeightM,
+    windowCount: data.windowCount,
+    singleWindowAreaM2: data.singleWindowAreaM2,
+    windowType: data.windowType,
+    heatingStyle: data.heatingStyle,
+    lampCount: data.lampCount,
+    lampType: data.lampType,
+    lampDailyHours: data.lampDailyHours,
+    digitalDevices: data.digitalDevices as unknown as Prisma.InputJsonValue,
+    studentCount: data.studentCount,
+    heatingHoursPerDay: data.heatingHoursPerDay,
+    floorPosition: data.floorPosition,
+    wallInsulation: data.wallInsulation,
+    facadeOrientation: data.facadeOrientation,
+    climateRegion: data.climateRegion,
+    actualMonthlyElectricKwh: data.actualMonthlyElectricKwh,
+    actualMonthlyFuelAmount: fuelAmount,
+    actualMonthlyEnergyKwh: computeActualTotalKwh(
+      data.heatingStyle,
+      data.actualMonthlyElectricKwh,
+      fuelAmount
+    ),
+  };
+}

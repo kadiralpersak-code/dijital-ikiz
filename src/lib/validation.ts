@@ -66,10 +66,35 @@ export const classroomSchema = z.object({
     .min(0, "Lamba günlük çalışma saati negatif olamaz.")
     .max(24, "Lamba günlük çalışma saati en fazla 24 olabilir."),
   digitalDevices: z.array(digitalDeviceSchema).max(20, "En fazla 20 cihaz eklenebilir."),
-  actualMonthlyEnergyKwh: z.coerce
+  studentCount: z.coerce
     .number()
-    .min(0, "Gerçek aylık tüketim negatif olamaz.")
-    .max(100000, "Gerçek aylık tüketim 100.000 kWh değerini aşamaz."),
+    .int("Öğrenci sayısı tam sayı olmalıdır.")
+    .min(0, "Öğrenci sayısı negatif olamaz.")
+    .max(200, "Öğrenci sayısı en fazla 200 olabilir."),
+  heatingHoursPerDay: z.coerce
+    .number()
+    .min(1, "Günlük ısıtma süresi en az 1 saat olmalıdır.")
+    .max(24, "Günlük ısıtma süresi en fazla 24 saat olabilir."),
+  floorPosition: z.enum(["ARA_KAT", "ZEMIN_KAT", "CATI_KATI", "TEK_KATLI"], {
+    message: "Geçerli bir kat konumu seçin.",
+  }),
+  wallInsulation: z.enum(["YALITIMSIZ", "STANDART", "MANTOLAMALI"], {
+    message: "Geçerli bir duvar yalıtımı seçin.",
+  }),
+  facadeOrientation: z.enum(["KUZEY", "DOGU", "GUNEY", "BATI"], {
+    message: "Geçerli bir cephe yönü seçin.",
+  }),
+  climateRegion: z.enum(["BOLGE_1", "BOLGE_2", "BOLGE_3", "BOLGE_4"], {
+    message: "Geçerli bir iklim bölgesi seçin.",
+  }),
+  actualMonthlyElectricKwh: z.coerce
+    .number()
+    .min(0, "Aylık elektrik tüketimi negatif olamaz.")
+    .max(100000, "Aylık elektrik tüketimi 100.000 kWh değerini aşamaz."),
+  actualMonthlyFuelAmount: z.coerce
+    .number()
+    .min(0, "Aylık yakıt tüketimi negatif olamaz.")
+    .max(100000, "Aylık yakıt tüketimi 100.000 birimi aşamaz."),
 });
 
 export type ClassroomInput = z.infer<typeof classroomSchema>;

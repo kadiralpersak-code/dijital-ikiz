@@ -4,7 +4,7 @@ import { ArrowLeft, Flame } from "lucide-react";
 import { getCurrentSession } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { ClassroomForm } from "@/components/ClassroomForm";
-import type { DigitalDevice } from "@/lib/constants";
+import { parseDigitalDevices } from "@/lib/classroomModel";
 
 interface PageProps {
   params: Promise<{ id: string }>;
@@ -25,9 +25,7 @@ export default async function SinifDuzenlePage({ params }: PageProps) {
     notFound();
   }
 
-  const devices = Array.isArray(classroom.digitalDevices)
-    ? (classroom.digitalDevices as unknown as DigitalDevice[])
-    : [];
+  const devices = parseDigitalDevices(classroom.digitalDevices);
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-8">
@@ -74,6 +72,14 @@ export default async function SinifDuzenlePage({ params }: PageProps) {
             lampType: classroom.lampType,
             lampDailyHours: classroom.lampDailyHours,
             digitalDevices: devices,
+            studentCount: classroom.studentCount,
+            heatingHoursPerDay: classroom.heatingHoursPerDay,
+            floorPosition: classroom.floorPosition,
+            wallInsulation: classroom.wallInsulation,
+            facadeOrientation: classroom.facadeOrientation,
+            climateRegion: classroom.climateRegion,
+            actualMonthlyElectricKwh: classroom.actualMonthlyElectricKwh,
+            actualMonthlyFuelAmount: classroom.actualMonthlyFuelAmount,
             actualMonthlyEnergyKwh: classroom.actualMonthlyEnergyKwh,
           }}
         />

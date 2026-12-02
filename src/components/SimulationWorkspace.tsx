@@ -15,10 +15,14 @@ import {
   Trash2,
   Clock,
   School,
+  CalendarRange,
+  History,
 } from "lucide-react";
 import { QuotaBanner } from "@/components/QuotaBanner";
 import { SimulationCharts } from "@/components/SimulationCharts";
 import type { QuotaStatus } from "@/lib/quota";
+import type { ClimateRegion } from "@prisma/client";
+import { CLIMATE_REGION_LABELS, SCHOOL_MONTHS } from "@/lib/constants";
 import type { WhatIfComparisonResult } from "@/lib/energyEngine";
 
 export interface ClassroomOption {
@@ -27,6 +31,7 @@ export interface ClassroomOption {
   areaM2: number;
   windowType: string;
   lampType: string;
+  climateRegion: ClimateRegion;
   actualMonthlyEnergyKwh: number;
 }
 
@@ -76,6 +81,11 @@ export function SimulationWorkspace({
   const [activeSimulationId, setActiveSimulationId] = useState<string | null>(
     initialHistory[0]?.id ?? null
   );
+
+  const selectedClassroom = classrooms.find((c) => c.id === classroomId);
+  const selectedRegion = selectedClassroom
+    ? CLIMATE_REGION_LABELS[selectedClassroom.climateRegion]
+    : null;
 
   const [running, setRunning] = useState(false);
   const [deletingId, setDeletingId] = useState<string | null>(null);
@@ -284,6 +294,23 @@ export function SimulationWorkspace({
               onChange={(e) => setOutdoorTempC(e.target.value)}
               className="mt-1.5 w-full rounded-xl border border-[#E2E8F0] px-3.5 py-2.5 text-sm focus:border-[#059669] focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
             />
+            {selectedRegion && (
+              <select
+                aria-label="Bölgenin aylık ortalama sıcaklığını kullan"
+                value=""
+                onChange={(e) => {
+                  if (e.target.value !== "") setOutdoorTempC(e.target.value);
+                }}
+                className="mt-2 w-full rounded-lg border border-[#E2E8F0] bg-slate-50 px-2.5 py-1.5 text-xs text-slate-700"
+              >
+                <option value="">Faturanın ayını seçin (bölge ortalaması)…</option>
+                {SCHOOL_MONTHS.map((m, i) => (
+                  <option key={m.key} value={String(selectedRegion.monthlyTempsC[i])}>
+                    {m.label}: {selectedRegion.monthlyTempsC[i].toLocaleString("tr-TR")} °C
+                  </option>
+                ))}
+              </select>
+            )}
           </div>
 
           <div>
@@ -389,6 +416,16 @@ export function SimulationWorkspace({
         </div>
       </form>
 
+      {activeSimulationId && !activeComparison && (
+        <div className="flex items-start gap-2.5 rounded-2xl border border-[#E2E8F0] bg-white p-4 text-sm text-slate-600">
+          <History className="mt-0.5 h-4 w-4 shrink-0 text-slate-500" />
+          <span>
+            Bu kayıt hesaplama modelinin eski bir sürümüyle oluşturuldu; ayrıntılı
+            grafikler gösterilemiyor. Özet değerleri geçmiş listesinde görebilirsiniz.
+          </span>
+        </div>
+      )}
+
       {/* Aktif Simülasyon Sonuçları */}
       {activeComparison && activeResult && (
         <section className="space-y-6">
@@ -432,7 +469,8 @@ export function SimulationWorkspace({
                 W
               </p>
               <p className="mt-1 text-[11px] text-slate-500">
-                İç ısı kazancı: -{activeResult.internalHeatGainW.toFixed(0)} W
+                Kullanılabilir iç kazanç (öğrenci, güneş, cihaz): -
+                {activeResult.internalHeatGainW.toFixed(0)} W
               </p>
             </div>
 
@@ -444,7 +482,7 @@ export function SimulationWorkspace({
                 {activeResult.estimatedMonthlyHeatingKwh.toFixed(1)} kWh
               </p>
               <p className="mt-1 text-[11px] text-slate-500">
-                22 ders günü × 8 saat ısıtma
+                22 ders günü • kayıplar − kazançlar
               </p>
             </div>
 
@@ -469,7 +507,7 @@ export function SimulationWorkspace({
                 {activeResult.monthlyCo2Kg.toFixed(1)} kg CO₂
               </p>
               <p className="mt-1 text-[11px] text-slate-500">
-                Eğitim yılı (9 ay): {activeResult.annualCo2Kg.toFixed(0)} kg CO₂
+                Eğitim yılı (bölge iklimiyle): {activeResult.annualCo2Kg.toFixed(0)} kg CO₂
               </p>
             </div>
           </div>
@@ -489,8 +527,9 @@ export function SimulationWorkspace({
                       <strong>{activeComparison.monthlySavedKwh.toFixed(1)} kWh</strong>{" "}
                       (%{activeComparison.monthlySavedPercent.toFixed(1)}) enerji ve
                       eğitim yılı boyunca{" "}
+                      <strong>{activeComparison.annualSavedKwh.toFixed(0)} kWh</strong> ve{" "}
                       <strong>{activeComparison.annualSavedCo2Kg.toFixed(1)} kg CO₂</strong>{" "}
-                      emisyon azaltımı sağlanabilir.
+                      azaltım sağlanabilir.
                     </p>
                   </div>
                 </div>
@@ -500,6 +539,42 @@ export function SimulationWorkspace({
               </div>
             </div>
           )}
+
+          {/* Eğitim Yılı Tahmini */}
+          <div className="rounded-2xl border border-[#E2E8F0] bg-white p-4 sm:p-5">
+            <div className="flex items-center gap-2">
+              <CalendarRange className="h-5 w-5 text-[#059669]" />
+              <h3 className="text-sm font-bold text-[#0F172A]">
+                Eğitim Yılı Tahmini (Eylül–Haziran, bölgenin aylık ortalama sıcaklıklarıyla)
+              </h3>
+            </div>
+            <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
+              <div>
+                <p className="text-xs text-slate-500">Isıtma</p>
+                <p className="text-base font-bold text-[#D97706]">
+                  {activeComparison.baselineSeason.heatingKwh.toFixed(0)} kWh
+                </p>
+              </div>
+              <div>
+                <p className="text-xs text-slate-500">Elektrik</p>
+                <p className="text-base font-bold text-[#0F172A]">
+                  {activeComparison.baselineSeason.electricKwh.toFixed(0)} kWh
+                </p>
+              </div>
+              <div>
+                <p className="text-xs text-slate-500">Toplam</p>
+                <p className="text-base font-bold text-[#0F172A]">
+                  {activeComparison.baselineSeason.totalKwh.toFixed(0)} kWh
+                </p>
+              </div>
+              <div>
+                <p className="text-xs text-slate-500">Karbon</p>
+                <p className="text-base font-bold text-[#059669]">
+                  {activeComparison.baselineSeason.co2Kg.toFixed(0)} kg CO₂
+                </p>
+              </div>
+            </div>
+          </div>
 
           {/* Recharts Grafikleri */}
           <SimulationCharts comparison={activeComparison} />
@@ -542,9 +617,7 @@ export function SimulationWorkspace({
                     type="button"
                     onClick={() => {
                       setActiveSimulationId(item.id);
-                      if (item.comparison) {
-                        setActiveComparison(item.comparison);
-                      }
+                      setActiveComparison(item.comparison);
                     }}
                     className="flex-1 text-left cursor-pointer"
                   >

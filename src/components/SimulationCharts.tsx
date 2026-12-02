@@ -19,7 +19,7 @@ interface SimulationChartsProps {
   comparison: WhatIfComparisonResult;
 }
 
-const PIE_COLORS = ["#DC2626", "#D97706", "#0F172A"];
+const PIE_COLORS = ["#DC2626", "#D97706", "#7C3AED", "#0891B2", "#0F172A", "#64748B"];
 
 export function SimulationCharts({ comparison }: SimulationChartsProps) {
   const active = comparison.hasWhatIf
@@ -27,10 +27,22 @@ export function SimulationCharts({ comparison }: SimulationChartsProps) {
     : comparison.baseline;
 
   const heatLossData = [
-    { name: "Pencere İletim Kaybı", value: active.windowHeatLossW },
-    { name: "Dış Duvar İletim Kaybı", value: active.wallHeatLossW },
-    { name: "Havalandırma / Sızıntı", value: active.ventilationHeatLossW },
+    { name: "Pencere", value: active.windowHeatLossW },
+    { name: "Dış duvar", value: active.wallHeatLossW },
+    { name: "Çatı", value: active.roofHeatLossW },
+    { name: "Döşeme", value: active.floorHeatLossW },
+    { name: "Taze hava (öğrenci)", value: active.occupancyVentilationHeatLossW },
+    { name: "Sızıntı (doğrama)", value: active.infiltrationHeatLossW },
   ].filter((item) => item.value > 0);
+
+  const seasonData = comparison.baselineSeason.months.map((m, i) => ({
+    name: m.label.slice(0, 3),
+    Isıtma: m.heatingKwh,
+    Elektrik: m.electricKwh,
+    ...(comparison.hasWhatIf
+      ? { Senaryo: comparison.improvedSeason.months[i]?.totalKwh ?? 0 }
+      : {}),
+  }));
 
   const scenarioComparisonData = comparison.hasWhatIf
     ? [
@@ -80,7 +92,7 @@ export function SimulationCharts({ comparison }: SimulationChartsProps) {
           Isı Kaybı Dağılımı (Watt)
         </h3>
         <p className="mt-0.5 text-xs text-slate-500">
-          Pencere iletimi, dış duvar iletimi ve havalandırma kaynaklı kayıplar
+          İletim (pencere, duvar, çatı, döşeme) ve havalandırma kaynaklı kayıplar
         </p>
 
         {heatLossData.length === 0 ? (
@@ -197,6 +209,44 @@ export function SimulationCharts({ comparison }: SimulationChartsProps) {
                   />
                 ))}
               </Bar>
+            </BarChart>
+          </ResponsiveContainer>
+        </div>
+      </div>
+
+      {/* 4. Eğitim Yılı Aylık Tahmin */}
+      <div className="rounded-2xl border border-[#E2E8F0] bg-white p-5 lg:col-span-2">
+        <h3 className="text-sm font-bold text-[#0F172A]">
+          Eğitim Yılı Boyunca Aylık Tüketim (kWh)
+        </h3>
+        <p className="mt-0.5 text-xs text-slate-500">
+          Eylül ve Haziran yarım ay sayılır. Kış aylarında ısıtma payının nasıl büyüdüğüne dikkat edin.
+        </p>
+
+        <div className="mt-4 h-64 w-full">
+          <ResponsiveContainer width="100%" height="100%">
+            <BarChart data={seasonData} margin={{ top: 10, right: 12, left: -12, bottom: 5 }}>
+              <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
+              <XAxis dataKey="name" tick={{ fontSize: 11, fill: "#0F172A" }} />
+              <YAxis tick={{ fontSize: 12, fill: "#64748B" }} />
+              <Tooltip formatter={(value) => [`${Number(value).toFixed(1)} kWh`, ""]} />
+              <Legend wrapperStyle={{ fontSize: "12px" }} />
+              <Bar dataKey="Isıtma" name="Isıtma" stackId="mevcut" fill="#D97706" />
+              <Bar
+                dataKey="Elektrik"
+                name="Elektrik"
+                stackId="mevcut"
+                fill="#0F172A"
+                radius={[6, 6, 0, 0]}
+              />
+              {comparison.hasWhatIf && (
+                <Bar
+                  dataKey="Senaryo"
+                  name="Senaryo (toplam)"
+                  fill="#059669"
+                  radius={[6, 6, 0, 0]}
+                />
+              )}
             </BarChart>
           </ResponsiveContainer>
         </div>

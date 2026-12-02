@@ -2,7 +2,15 @@
 
 import { useRouter } from "next/navigation";
 import { FormEvent, useState } from "react";
-import type { HeatingStyle, LampType, WindowType } from "@prisma/client";
+import type {
+  ClimateRegion,
+  FacadeOrientation,
+  FloorPosition,
+  HeatingStyle,
+  LampType,
+  WallInsulation,
+  WindowType,
+} from "@prisma/client";
 import {
   Plus,
   Trash2,
@@ -13,10 +21,16 @@ import {
   Flame,
   Maximize2,
   Gauge,
+  MapPin,
+  Users,
 } from "lucide-react";
 import {
+  CLIMATE_REGION_LABELS,
   DIGITAL_DEVICE_PRESETS,
+  FACADE_ORIENTATION_LABELS,
+  FLOOR_POSITION_LABELS,
   HEATING_STYLE_LABELS,
+  WALL_INSULATION_LABELS,
   LAMP_TYPE_LABELS,
   WINDOW_TYPE_LABELS,
   type DigitalDevice,
@@ -35,7 +49,16 @@ export interface ClassroomFormInitialData {
   lampType: LampType;
   lampDailyHours: number;
   digitalDevices: DigitalDevice[];
-  actualMonthlyEnergyKwh: number;
+  studentCount: number;
+  heatingHoursPerDay: number;
+  floorPosition: FloorPosition;
+  wallInsulation: WallInsulation;
+  facadeOrientation: FacadeOrientation;
+  climateRegion: ClimateRegion;
+  actualMonthlyElectricKwh: number;
+  actualMonthlyFuelAmount: number;
+  /** Eski kayıtlarda yalnızca toplam tüketim vardır */
+  actualMonthlyEnergyKwh?: number;
 }
 
 interface ClassroomFormProps {
@@ -55,8 +78,18 @@ const DEFAULT_DATA: ClassroomFormInitialData = {
   lampType: "FLORESAN",
   lampDailyHours: 7,
   digitalDevices: [{ name: "Akıllı Tahta", count: 1, watt: 250, daily_hours: 6 }],
-  actualMonthlyEnergyKwh: 650,
+  studentCount: 25,
+  heatingHoursPerDay: 10,
+  floorPosition: "ARA_KAT",
+  wallInsulation: "STANDART",
+  facadeOrientation: "GUNEY",
+  climateRegion: "BOLGE_2",
+  actualMonthlyElectricKwh: 150,
+  actualMonthlyFuelAmount: 50,
 };
+
+const INPUT_CLASS =
+  "mt-1.5 w-full rounded-xl border border-[#E2E8F0] bg-white px-3.5 py-2.5 text-sm focus:border-[#059669] focus:outline-none focus:ring-2 focus:ring-emerald-500/20";
 
 export function ClassroomForm({ mode, initialData }: ClassroomFormProps) {
   const router = useRouter();
@@ -77,9 +110,38 @@ export function ClassroomForm({ mode, initialData }: ClassroomFormProps) {
   const [digitalDevices, setDigitalDevices] = useState<DigitalDevice[]>(
     data.digitalDevices.length > 0 ? data.digitalDevices : []
   );
-  const [actualMonthlyEnergyKwh, setActualMonthlyEnergyKwh] = useState(
-    String(data.actualMonthlyEnergyKwh)
+  const [studentCount, setStudentCount] = useState(String(data.studentCount));
+  const [heatingHoursPerDay, setHeatingHoursPerDay] = useState(
+    String(data.heatingHoursPerDay)
   );
+  const [floorPosition, setFloorPosition] = useState<FloorPosition>(
+    data.floorPosition
+  );
+  const [wallInsulation, setWallInsulation] = useState<WallInsulation>(
+    data.wallInsulation
+  );
+  const [facadeOrientation, setFacadeOrientation] = useState<FacadeOrientation>(
+    data.facadeOrientation
+  );
+  const [climateRegion, setClimateRegion] = useState<ClimateRegion>(
+    data.climateRegion
+  );
+  const isLegacyConsumption =
+    mode === "edit" &&
+    data.actualMonthlyElectricKwh === 0 &&
+    data.actualMonthlyFuelAmount === 0 &&
+    (data.actualMonthlyEnergyKwh ?? 0) > 0;
+  const [actualMonthlyElectricKwh, setActualMonthlyElectricKwh] = useState(
+    String(data.actualMonthlyElectricKwh)
+  );
+  const [actualMonthlyFuelAmount, setActualMonthlyFuelAmount] = useState(
+    String(data.actualMonthlyFuelAmount)
+  );
+
+  const fuel = HEATING_STYLE_LABELS[heatingStyle].fuel;
+  const previewTotalKwh =
+    (Number(actualMonthlyElectricKwh) || 0) +
+    (fuel ? (Number(actualMonthlyFuelAmount) || 0) * fuel.kwhPerUnit : 0);
 
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
@@ -131,7 +193,14 @@ export function ClassroomForm({ mode, initialData }: ClassroomFormProps) {
         lampType,
         lampDailyHours: Number(lampDailyHours),
         digitalDevices,
-        actualMonthlyEnergyKwh: Number(actualMonthlyEnergyKwh),
+        studentCount: Number(studentCount),
+        heatingHoursPerDay: Number(heatingHoursPerDay),
+        floorPosition,
+        wallInsulation,
+        facadeOrientation,
+        climateRegion,
+        actualMonthlyElectricKwh: Number(actualMonthlyElectricKwh),
+        actualMonthlyFuelAmount: fuel ? Number(actualMonthlyFuelAmount) : 0,
       };
 
       const url =
@@ -320,11 +389,96 @@ export function ClassroomForm({ mode, initialData }: ClassroomFormProps) {
         </div>
       </section>
 
-      {/* 2. Isınma ve Aydınlatma */}
+      {/* 2. Bina Konumu ve İklim */}
+      <section className="rounded-2xl border border-[#E2E8F0] bg-white p-5 sm:p-6">
+        <div className="flex items-center gap-2 text-[#0F172A]">
+          <MapPin className="h-5 w-5 text-[#059669]" />
+          <h2 className="text-base font-bold">Bina Konumu ve İklim</h2>
+        </div>
+        <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div className="sm:col-span-2">
+            <label htmlFor="climateRegion" className="block text-sm font-medium text-[#0F172A]">
+              İklim Bölgesi (TS 825)
+            </label>
+            <select
+              id="climateRegion"
+              value={climateRegion}
+              onChange={(e) => setClimateRegion(e.target.value as ClimateRegion)}
+              className={INPUT_CLASS}
+            >
+              {(Object.keys(CLIMATE_REGION_LABELS) as ClimateRegion[]).map((key) => (
+                <option key={key} value={key}>
+                  {CLIMATE_REGION_LABELS[key].label} — {CLIMATE_REGION_LABELS[key].cities}
+                </option>
+              ))}
+            </select>
+            <p className="mt-1.5 text-xs text-slate-500">
+              Eğitim yılı boyunca aylık enerji ve karbon tahmini bu bölgenin aylık ortalama
+              sıcaklıklarıyla hesaplanır.
+            </p>
+          </div>
+
+          <div>
+            <label htmlFor="floorPosition" className="block text-sm font-medium text-[#0F172A]">
+              Sınıfın Bulunduğu Kat
+            </label>
+            <select
+              id="floorPosition"
+              value={floorPosition}
+              onChange={(e) => setFloorPosition(e.target.value as FloorPosition)}
+              className={INPUT_CLASS}
+            >
+              {(Object.keys(FLOOR_POSITION_LABELS) as FloorPosition[]).map((key) => (
+                <option key={key} value={key}>
+                  {FLOOR_POSITION_LABELS[key].label} — {FLOOR_POSITION_LABELS[key].description}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <label htmlFor="facadeOrientation" className="block text-sm font-medium text-[#0F172A]">
+              Pencerelerin Baktığı Yön
+            </label>
+            <select
+              id="facadeOrientation"
+              value={facadeOrientation}
+              onChange={(e) => setFacadeOrientation(e.target.value as FacadeOrientation)}
+              className={INPUT_CLASS}
+            >
+              {(Object.keys(FACADE_ORIENTATION_LABELS) as FacadeOrientation[]).map((key) => (
+                <option key={key} value={key}>
+                  {FACADE_ORIENTATION_LABELS[key].label}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div className="sm:col-span-2">
+            <label htmlFor="wallInsulation" className="block text-sm font-medium text-[#0F172A]">
+              Dış Duvar ve Çatı Yalıtımı
+            </label>
+            <select
+              id="wallInsulation"
+              value={wallInsulation}
+              onChange={(e) => setWallInsulation(e.target.value as WallInsulation)}
+              className={INPUT_CLASS}
+            >
+              {(Object.keys(WALL_INSULATION_LABELS) as WallInsulation[]).map((key) => (
+                <option key={key} value={key}>
+                  {WALL_INSULATION_LABELS[key].label} — {WALL_INSULATION_LABELS[key].description}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+      </section>
+
+      {/* 3. Isınma ve Aydınlatma */}
       <section className="rounded-2xl border border-[#E2E8F0] bg-white p-5 sm:p-6">
         <div className="flex items-center gap-2 text-[#0F172A]">
           <Flame className="h-5 w-5 text-[#D97706]" />
-          <h2 className="text-base font-bold">Isınma Stili ve Aydınlatma</h2>
+          <h2 className="text-base font-bold">Isınma, Kullanım ve Aydınlatma</h2>
         </div>
 
         <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -348,6 +502,52 @@ export function ClassroomForm({ mode, initialData }: ClassroomFormProps) {
                 </option>
               ))}
             </select>
+          </div>
+
+          <div>
+            <label
+              htmlFor="heatingHoursPerDay"
+              className="block text-sm font-medium text-[#0F172A]"
+            >
+              Günlük Isıtma Süresi (saat)
+            </label>
+            <input
+              id="heatingHoursPerDay"
+              type="number"
+              step="0.5"
+              min="1"
+              max="24"
+              required
+              value={heatingHoursPerDay}
+              onChange={(e) => setHeatingHoursPerDay(e.target.value)}
+              className={INPUT_CLASS}
+            />
+            <p className="mt-1 text-xs text-slate-500">
+              Ders saatleri ve sabah ön ısıtma dahil (genellikle 9–11 saat).
+            </p>
+          </div>
+
+          <div>
+            <label
+              htmlFor="studentCount"
+              className="flex items-center gap-1.5 text-sm font-medium text-[#0F172A]"
+            >
+              <Users className="h-4 w-4 text-[#059669]" />
+              Öğrenci Sayısı
+            </label>
+            <input
+              id="studentCount"
+              type="number"
+              min="0"
+              max="200"
+              required
+              value={studentCount}
+              onChange={(e) => setStudentCount(e.target.value)}
+              className={INPUT_CLASS}
+            />
+            <p className="mt-1 text-xs text-slate-500">
+              Her öğrenci yaklaşık 70 W ısı verir ama taze hava ihtiyacı da doğurur.
+            </p>
           </div>
 
           <div>
@@ -415,7 +615,7 @@ export function ClassroomForm({ mode, initialData }: ClassroomFormProps) {
         </div>
       </section>
 
-      {/* 3. Dijital Cihazlar */}
+      {/* 4. Dijital Cihazlar */}
       <section className="rounded-2xl border border-[#E2E8F0] bg-white p-5 sm:p-6">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-2 text-[#0F172A]">
@@ -534,35 +734,82 @@ export function ClassroomForm({ mode, initialData }: ClassroomFormProps) {
         )}
       </section>
 
-      {/* 4. Gerçek Aylık Tüketim */}
+      {/* 5. Gerçek Aylık Tüketim */}
       <section className="rounded-2xl border border-[#E2E8F0] bg-white p-5 sm:p-6">
         <div className="flex items-center gap-2 text-[#0F172A]">
           <Gauge className="h-5 w-5 text-[#059669]" />
           <h2 className="text-base font-bold">Gerçek Sayaç / Fatura Tüketimi</h2>
         </div>
-        <div className="mt-4">
-          <label
-            htmlFor="actualMonthlyEnergyKwh"
-            className="block text-sm font-medium text-[#0F172A]"
-          >
-            Gerçek Aylık Toplam Enerji Tüketimi (kWh)
-          </label>
-          <input
-            id="actualMonthlyEnergyKwh"
-            type="number"
-            step="1"
-            min="0"
-            max="100000"
-            required
-            value={actualMonthlyEnergyKwh}
-            onChange={(e) => setActualMonthlyEnergyKwh(e.target.value)}
-            className="mt-1.5 w-full rounded-xl border border-[#E2E8F0] px-3.5 py-2.5 text-sm sm:max-w-xs focus:border-[#059669] focus:outline-none focus:ring-2 focus:ring-emerald-500/20"
-          />
-          <p className="mt-1.5 text-xs text-slate-500">
-            Okul faturanızın sınıf başına düşen aylık toplam (ısınma + elektrik) kWh
-            değerini girin. Simülasyon motoru teorik hesapla kıyaslayarak gizli kayıpları raporlar.
+
+        {isLegacyConsumption && (
+          <p className="mt-3 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-[#92400E]">
+            Bu sınıf için daha önce yalnızca toplam tüketim girilmişti (
+            {data.actualMonthlyEnergyKwh} kWh/ay). Isıtma ve elektrik sapmasını ayrı
+            görebilmek için faturalarınızdaki değerleri aşağıya ayrı ayrı girin.
           </p>
+        )}
+
+        <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div>
+            <label
+              htmlFor="actualMonthlyElectricKwh"
+              className="block text-sm font-medium text-[#0F172A]"
+            >
+              Aylık Elektrik Tüketimi (kWh)
+            </label>
+            <input
+              id="actualMonthlyElectricKwh"
+              type="number"
+              step="1"
+              min="0"
+              max="100000"
+              required
+              value={actualMonthlyElectricKwh}
+              onChange={(e) => setActualMonthlyElectricKwh(e.target.value)}
+              className={INPUT_CLASS}
+            />
+            {!fuel && (
+              <p className="mt-1 text-xs text-slate-500">
+                Isınma elektrikli olduğu için ısıtma tüketimi de bu değere dahildir.
+              </p>
+            )}
+          </div>
+
+          {fuel && (
+            <div>
+              <label
+                htmlFor="actualMonthlyFuelAmount"
+                className="block text-sm font-medium text-[#0F172A]"
+              >
+                Aylık {fuel.label} Tüketimi ({fuel.unit})
+              </label>
+              <input
+                id="actualMonthlyFuelAmount"
+                type="number"
+                step="0.1"
+                min="0"
+                max="100000"
+                required
+                value={actualMonthlyFuelAmount}
+                onChange={(e) => setActualMonthlyFuelAmount(e.target.value)}
+                className={INPUT_CLASS}
+              />
+              <p className="mt-1 text-xs text-slate-500">
+                1 {fuel.unit} {fuel.label.toLocaleLowerCase("tr-TR")} ≈{" "}
+                {fuel.kwhPerUnit.toLocaleString("tr-TR")} kWh enerji
+              </p>
+            </div>
+          )}
         </div>
+
+        <p className="mt-4 rounded-xl bg-slate-50 px-3.5 py-2.5 text-sm text-slate-700">
+          Toplam gerçek tüketim:{" "}
+          <strong>{previewTotalKwh.toLocaleString("tr-TR", { maximumFractionDigits: 1 })} kWh/ay</strong>
+          <span className="block text-xs text-slate-500">
+            Okul faturasının bu sınıfa düşen payını girin. Simülasyon motoru teorik
+            hesapla kıyaslayarak gizli kayıpları raporlar.
+          </span>
+        </p>
       </section>
 
       {/* Aksiyon Butonları */}

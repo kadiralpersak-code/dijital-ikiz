@@ -6,7 +6,10 @@ import {
   SimulationWorkspace,
   type SimulationHistoryItem,
 } from "@/components/SimulationWorkspace";
-import type { WhatIfComparisonResult } from "@/lib/energyEngine";
+import {
+  ENGINE_MODEL_VERSION,
+  type WhatIfComparisonResult,
+} from "@/lib/energyEngine";
 
 interface PageProps {
   searchParams: Promise<{ sinif?: string }>;
@@ -30,6 +33,7 @@ export default async function SimulasyonPage({ searchParams }: PageProps) {
         areaM2: true,
         windowType: true,
         lampType: true,
+        climateRegion: true,
         actualMonthlyEnergyKwh: true,
       },
     }),
@@ -67,7 +71,11 @@ export default async function SimulasyonPage({ searchParams }: PageProps) {
       actualVsEstimatedDiffKwh: sim.actualVsEstimatedDiffKwh,
       scenarioLabel: sim.scenarioLabel,
       createdAt: sim.createdAt.toISOString(),
-      comparison: meta?.comparison ?? null,
+      // Eski model sürümüyle kaydedilen sonuçların yapısı farklıdır; ayrıntı gösterilmez
+      comparison:
+        meta?.comparison?.modelVersion === ENGINE_MODEL_VERSION
+          ? meta.comparison
+          : null,
     };
   });
 

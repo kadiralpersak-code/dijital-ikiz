@@ -10,7 +10,7 @@ import {
   QUOTA_EXCEEDED_MESSAGE,
   QuotaExceededError,
 } from "@/lib/quota";
-import type { DigitalDevice } from "@/lib/constants";
+import { toPhysicsInput } from "@/lib/classroomModel";
 
 export async function GET() {
   const session = await getCurrentSession();
@@ -83,25 +83,9 @@ export async function POST(request: Request) {
       );
     }
 
-    const devices = Array.isArray(classroom.digitalDevices)
-      ? (classroom.digitalDevices as unknown as DigitalDevice[])
-      : [];
-
     // 4. Deterministik fizik motoru ile hesapla
     const comparison = runWhatIfComparison(
-      {
-        areaM2: classroom.areaM2,
-        ceilingHeightM: classroom.ceilingHeightM,
-        windowCount: classroom.windowCount,
-        singleWindowAreaM2: classroom.singleWindowAreaM2,
-        windowType: classroom.windowType,
-        heatingStyle: classroom.heatingStyle,
-        lampCount: classroom.lampCount,
-        lampType: classroom.lampType,
-        lampDailyHours: classroom.lampDailyHours,
-        digitalDevices: devices,
-        actualMonthlyEnergyKwh: classroom.actualMonthlyEnergyKwh,
-      },
+      toPhysicsInput(classroom),
       { outdoorTempC, targetIndoorTempC },
       whatIf
     );
@@ -125,7 +109,8 @@ export async function POST(request: Request) {
           internalHeatGainW: activeResult.internalHeatGainW,
           estimatedMonthlyHeatingKwh: activeResult.estimatedMonthlyHeatingKwh,
           estimatedMonthlyElectricKwh: activeResult.estimatedMonthlyElectricKwh,
-          actualVsEstimatedDiffKwh: activeResult.actualVsEstimatedDiffKwh,
+          // Gerçek fatura her zaman mevcut durum modeliyle kıyaslanır
+          actualVsEstimatedDiffKwh: comparison.baseline.actualVsEstimatedDiffKwh,
           scenarioLabel: comparison.scenarioLabel,
           scenarioMetadata: {
             whatIf,
