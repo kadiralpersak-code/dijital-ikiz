@@ -18,6 +18,8 @@ import {
   WINDOW_TYPE_LABELS,
 } from "@/lib/constants";
 import { SampleClassroomButton } from "@/components/SampleClassroomButton";
+import { QuotaBanner } from "@/components/QuotaBanner";
+import { getUserSimulationQuota } from "@/lib/quota";
 
 export default async function PanelPage() {
   const session = await getCurrentSession();
@@ -25,7 +27,7 @@ export default async function PanelPage() {
     redirect("/giris");
   }
 
-  const [classrooms, totalSimulations] = await Promise.all([
+  const [classrooms, totalSimulations, quota] = await Promise.all([
     prisma.classroom.findMany({
       where: { userId: session.userId },
       orderBy: { updatedAt: "desc" },
@@ -36,6 +38,7 @@ export default async function PanelPage() {
     prisma.simulation.count({
       where: { userId: session.userId },
     }),
+    getUserSimulationQuota(session.userId),
   ]);
 
   const totalAreaM2 = classrooms.reduce((sum, c) => sum + c.areaM2, 0);
@@ -67,6 +70,11 @@ export default async function PanelPage() {
             Yeni Sınıf Ekle
           </Link>
         </div>
+      </div>
+
+      {/* Günlük Kullanım Kotası */}
+      <div className="mt-6">
+        <QuotaBanner quota={quota} />
       </div>
 
       {/* Özet Metrik Kartları */}
