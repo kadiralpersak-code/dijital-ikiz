@@ -26,20 +26,24 @@ export function CostAnalysisCard({ comparison, fuel }: CostAnalysisCardProps) {
 
       <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
         <div>
-          <p className="text-xs text-slate-500">Aylık maliyet{hasWhatIf ? " (mevcut → senaryo)" : ""}</p>
-          <p className="text-base font-bold text-navy">
-            {tl(cost.baselineMonthlyTl)}
-            {hasWhatIf && <span className="text-slate-500"> → {tl(cost.improvedMonthlyTl)}</span>}
-          </p>
+          <p className="text-xs text-slate-500">Aylık maliyet</p>
+          <p className="whitespace-nowrap text-base font-bold text-navy">{tl(cost.baselineMonthlyTl)}</p>
+          {hasWhatIf && (
+            <p className="whitespace-nowrap text-xs font-semibold text-slate-500">
+              → {tl(cost.improvedMonthlyTl)} senaryoda
+            </p>
+          )}
         </div>
         <div>
           <p className="text-xs text-slate-500">
-            Eğitim yılı maliyeti{hasWhatIf ? " (mevcut → senaryo)" : ""}
+            Eğitim yılı maliyeti
           </p>
-          <p className="text-base font-bold text-navy">
-            {tl(cost.baselineSeasonTl)}
-            {hasWhatIf && <span className="text-slate-500"> → {tl(cost.improvedSeasonTl)}</span>}
-          </p>
+          <p className="whitespace-nowrap text-base font-bold text-navy">{tl(cost.baselineSeasonTl)}</p>
+          {hasWhatIf && (
+            <p className="whitespace-nowrap text-xs font-semibold text-slate-500">
+              → {tl(cost.improvedSeasonTl)} senaryoda
+            </p>
+          )}
         </div>
         {hasWhatIf && (
           <>

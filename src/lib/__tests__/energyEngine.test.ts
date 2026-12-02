@@ -141,7 +141,7 @@ describe("energyEngine — Fiziksel Hesaplama Motoru", () => {
     expect(comparison.monthlySavedPercent).toBeGreaterThan(20);
     expect(comparison.annualSavedKwh).toBeGreaterThan(0);
     expect(comparison.annualSavedCo2Kg).toBeGreaterThan(0);
-    expect(comparison.scenarioLabel).toBe("Isıcam + LED + -2°C Sıcaklık Dönüşümü");
+    expect(comparison.scenarioLabel).toBe("Isıcam + LED + Termostat -2°C Dönüşümü");
   });
 
   it("gerçek tüketim teorik modelden çok yüksekse kritik Türkçe tanı üretir", () => {
@@ -249,7 +249,7 @@ describe("energyEngine — Fiziksel Hesaplama Motoru", () => {
       { lowerTempByC: 4 }
     );
     expect(c.improved.deltaTempC).toBe(10);
-    expect(c.scenarioLabel).toBe("-4°C Sıcaklık Dönüşümü");
+    expect(c.scenarioLabel).toBe("Termostat -4°C Dönüşümü");
     expect(c.cost.investmentTl).toBe(0);
     expect(c.cost.paybackYears).toBeNull();
   });

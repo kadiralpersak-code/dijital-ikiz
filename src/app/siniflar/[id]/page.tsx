@@ -8,10 +8,14 @@ import { ClassroomForm } from "@/components/ClassroomForm";
 import { parseDigitalDevices, toPhysicsInput } from "@/lib/classroomModel";
 import { BillHistory, type BillRow } from "@/components/BillHistory";
 import {
+  CLIMATE_REGION_LABELS,
   DEFAULT_TARGET_INDOOR_TEMP_C,
   HEATING_STYLE_LABELS,
+  SCHOOL_MONTHS,
 } from "@/lib/constants";
-import { estimateCalendarMonthKwh } from "@/lib/energyEngine";
+import { calculateClassroomEnergy, estimateCalendarMonthKwh } from "@/lib/energyEngine";
+import { lossesFromResult } from "@/lib/twinGeometry";
+import { ClassroomTwin, HeatLegend } from "@/components/twin/ClassroomTwin";
 import { getModelParameters } from "@/lib/referenceStore";
 import { fetchMonthlyMeanTemperatures, monthKey } from "@/lib/weather";
 
@@ -40,6 +44,19 @@ export default async function SinifDuzenlePage({ params }: PageProps) {
   const devices = parseDigitalDevices(classroom.digitalDevices);
   const modelParams = await getModelParameters();
   const physics = toPhysicsInput(classroom, modelParams);
+
+  // 3D ısı haritası: iklim bölgesinin Ocak ortalamasında, 21 °C hedefle
+  const januaryTempC =
+    CLIMATE_REGION_LABELS[classroom.climateRegion].monthlyTempsC[
+      SCHOOL_MONTHS.findIndex((m) => m.key === "OCA")
+    ];
+  const twinLosses = lossesFromResult(
+    calculateClassroomEnergy(physics, {
+      outdoorTempC: januaryTempC,
+      targetIndoorTempC: DEFAULT_TARGET_INDOOR_TEMP_C,
+    }),
+    januaryTempC
+  );
   const rawBills = await prisma.energyBill.findMany({
     where: { classroomId: classroom.id },
     orderBy: [{ year: "asc" }, { month: "asc" }],
@@ -110,6 +127,37 @@ export default async function SinifDuzenlePage({ params }: PageProps) {
           Dijital ikiz parametrelerini güncelleyebilir veya sınıfı silebilirsiniz.
         </p>
       </div>
+
+      <section className="mt-6 overflow-hidden rounded-2xl border border-line bg-white">
+        <div className="grid grid-cols-1 lg:grid-cols-3">
+          <ClassroomTwin
+            className="h-80 bg-gradient-to-b from-slate-50 to-white sm:h-96 lg:col-span-2"
+            classroom={{
+              areaM2: classroom.areaM2,
+              ceilingHeightM: classroom.ceilingHeightM,
+              windowCount: classroom.windowCount,
+              singleWindowAreaM2: classroom.singleWindowAreaM2,
+              windowType: classroom.windowType,
+              floorPosition: classroom.floorPosition,
+              facadeOrientation: classroom.facadeOrientation,
+              studentCount: classroom.studentCount,
+              lampCount: classroom.lampCount,
+              lampType: classroom.lampType,
+            }}
+            losses={twinLosses}
+          />
+          <div className="border-t border-line p-4 sm:p-5 lg:border-l lg:border-t-0">
+            <h2 className="text-base font-bold text-navy">3D Dijital İkiz</h2>
+            <p className="mt-1 text-xs text-slate-500">
+              Sürükleyerek döndürün, kaydırarak yakınlaştırın. Renkler yüzeyin metrekaresinden
+              kaçan ısıyı gösterir; kaydettiğiniz her değişiklik modele yansır.
+            </p>
+            <div className="mt-4">
+              <HeatLegend losses={twinLosses} areaM2={classroom.areaM2} />
+            </div>
+          </div>
+        </div>
+      </section>
 
       <div className="mt-6">
         <ClassroomForm

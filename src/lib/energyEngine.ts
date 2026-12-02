@@ -591,7 +591,7 @@ export function buildScenarioLabel(whatIf: WhatIfOptions): string {
   const drop = resolveTempDrop(whatIf);
   if (whatIf.upgradeToIsicam) parts.push("Isıcam");
   if (whatIf.upgradeToLed) parts.push("LED");
-  if (drop > 0) parts.push(`-${drop.toLocaleString("tr-TR")}°C Sıcaklık`);
+  if (drop > 0) parts.push(`Termostat -${drop.toLocaleString("tr-TR")}°C`);
   if (whatIf.addWallInsulation) parts.push("Mantolama");
   if (whatIf.sealWindows) parts.push("Pencere Fitili");
   if (whatIf.switchToHeatPump) parts.push("Isı Pompası");
