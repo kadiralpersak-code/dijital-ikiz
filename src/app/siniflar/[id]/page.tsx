@@ -12,6 +12,7 @@ import {
   HEATING_STYLE_LABELS,
 } from "@/lib/constants";
 import { estimateCalendarMonthKwh } from "@/lib/energyEngine";
+import { getModelParameters } from "@/lib/referenceStore";
 import { fetchMonthlyMeanTemperatures, monthKey } from "@/lib/weather";
 
 interface PageProps {
@@ -37,7 +38,8 @@ export default async function SinifDuzenlePage({ params }: PageProps) {
   }
 
   const devices = parseDigitalDevices(classroom.digitalDevices);
-  const physics = toPhysicsInput(classroom);
+  const modelParams = await getModelParameters();
+  const physics = toPhysicsInput(classroom, modelParams);
   const rawBills = await prisma.energyBill.findMany({
     where: { classroomId: classroom.id },
     orderBy: [{ year: "asc" }, { month: "asc" }],
@@ -112,6 +114,7 @@ export default async function SinifDuzenlePage({ params }: PageProps) {
       <div className="mt-6">
         <ClassroomForm
           mode="edit"
+          devicePresets={modelParams.devicePresets}
           initialData={{
             id: classroom.id,
             name: classroom.name,

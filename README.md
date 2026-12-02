@@ -49,6 +49,7 @@ Her simülasyonun altındaki **"Nasıl Hesapladık?"** paneli, bu adımların he
 - **Fatura geçmişi:** Aylık faturalar ile modelin aynı ay tahmini grafikte karşılaştırılır. Sınıfın konumu girilmişse model, o ay **ölçülen** ortalama dış sıcaklıkla hesaplanır.
 - **Hava durumu entegrasyonu:** 81 il ve ilçe konumuna göre anlık sıcaklık ve geçmiş ay ortalaması [Open-Meteo](https://open-meteo.com) üzerinden alınır (anahtarsız, CC BY 4.0). Çağrılar yalnızca sunucudan yapılır, dışarıya sadece koordinat gönderilir. Servis yanıt vermezse elle giriş ve bölge ortalaması kullanılmaya devam eder; sorgular simülasyon hakkı harcamaz.
 - **PDF rapor:** Sunucuda `@react-pdf/renderer` ile üretilen A4 rapor: sınıf bilgileri (simülasyon anındaki hâliyle), sonuç özeti, fatura sapma tanısı, ısı kayıp/kazanç çubukları, senaryo karşılaştırma tablosu, yatırım ve geri ödeme, eğitim yılı aylık tablo ve adım adım formüller. Türkçe karakterler için Inter yazı tipi gömülür (SIL OFL 1.1, `src/assets/fonts/OFL.txt`). Rapor indirmek simülasyon hakkı harcamaz.
+- **Referans değerler (`/referans`):** Elektrik/doğalgaz/kömür fiyatları, emisyon katsayıları, yatırım maliyetleri ve ortalama cihaz güçleri tek bir tabloda; her değerin kaynağı, bağlantısı, "doğrulandı/yaklaşık" durumu ve güncelleme tarihi görünür. 90 günü geçen değerler "güncellenmeli" olarak işaretlenir. Değerleri yalnızca `ADMIN_EMAILS` ortam değişkenindeki yöneticiler günceller; diğer kullanıcılar okur. Resmî kaynaklar (EPDK, EPİAŞ) anahtarsız ve makine okunur veri sunmadığı için otomatik çekme yerine kaynağı belgelenmiş yönetici güncellemesi tercih edildi.
 - **Grafikler (Recharts):** Isı kaybı dağılımı, ısı dengesi, senaryo karşılaştırma, gerçek–teorik kıyas, eğitim yılı aylık tüketim.
 
 ## Kullanım kotası
@@ -114,7 +115,7 @@ Her push'ta GitHub Actions bu adımları otomatik çalıştırır (`.github/work
 ## Vercel'de yayınlama
 
 1. Depoyu GitHub'a push edin ve Vercel'de **Add New Project** ile bağlayın.
-2. **Environment Variables** bölümüne `DATABASE_URL` (Neon) ve `AUTH_SECRET` (en az 32 karakter) ekleyin.
+2. **Environment Variables** bölümüne `DATABASE_URL` (Neon), `AUTH_SECRET` (en az 32 karakter) ve referans değerleri düzenleyecek yöneticilerin e-postalarını `ADMIN_EMAILS` (virgülle ayrılmış) olarak ekleyin.
 3. **Deploy**. Derleme komutu `prisma generate && next build` çalıştırır.
 4. Şema değiştiyse deploy öncesinde `npm run db:push` ile Neon tablolarını güncelleyin.
 
@@ -134,3 +135,4 @@ Her push'ta GitHub Actions bu adımları otomatik çalıştırır (`.github/work
 | 10 | Kalite | Marka token'ları, Türkçe sayı biçimi, bileşen ayrıştırma, API testleri |
 | 11 | Hava durumu | İl/ilçe konumu, anlık ve aylık ortalama sıcaklık, faturalarda ölçülmüş sıcaklık |
 | 12 | PDF rapor | Simülasyon sonucunun 3 sayfalık indirilebilir A4 raporu |
+| 13 | Referans değerler | Kaynaklı ve tarihli fiyat, emisyon, yatırım ve cihaz değerleri; işaretli tasarruf farkları |

@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import type { LucideIcon } from "lucide-react";
 import {
   BrickWall,
@@ -105,6 +106,7 @@ interface WhatIfPanelProps {
   fuelPrice: string;
   onFuelPriceChange: (value: string) => void;
   fuel: FuelInfo | null;
+  referenceNote: { asOf: string; hasStale: boolean; hasUnverified: boolean };
 }
 
 export function WhatIfPanel({
@@ -117,6 +119,7 @@ export function WhatIfPanel({
   fuelPrice,
   onFuelPriceChange,
   fuel,
+  referenceNote,
 }: WhatIfPanelProps) {
   return (
     <div className="mt-5 space-y-4">
@@ -225,8 +228,17 @@ export function WhatIfPanel({
           )}
         </div>
         <p className="mt-2 text-xs text-slate-500">
-          Varsayılanlar yaklaşık değerlerdir; en doğru sonuç için okulunuzun faturasındaki
-          vergiler dahil birim fiyatı girin.
+          Varsayılanlar{" "}
+          <Link href="/referans" className="font-semibold text-eco hover:underline">
+            Referans Değerler
+          </Link>{" "}
+          sayfasından gelir (
+          {new Date(referenceNote.asOf).toLocaleDateString("tr-TR", { dateStyle: "long" })}
+          {referenceNote.hasUnverified ? ", bir kısmı yaklaşık" : ""}). En doğru sonuç için okulunuzun
+          faturasındaki vergiler dahil birim fiyatı girin.
+          {referenceNote.hasStale && (
+            <span className="text-warn-dark"> Bazı referans değerler güncellenmeli.</span>
+          )}
         </p>
       </details>
     </div>

@@ -20,6 +20,7 @@ vi.mock("@/lib/auth", () => ({
 vi.mock("@/lib/prisma", () => ({
   prisma: {
     classroom: { findFirst: vi.fn(async () => mocks.classroom) },
+    referenceValue: { findMany: vi.fn(async () => []) },
     $transaction: vi.fn(async (fn: (tx: unknown) => unknown) =>
       fn({
         simulation: {

@@ -179,3 +179,17 @@ model AuthAttempt {
   @@index([createdAt])
   @@map("auth_attempts")
 }
+
+/// Yöneticinin güncellediği referans değerler (fiyat, emisyon, yatırım, cihaz gücü).
+/// Satırı olmayan anahtar için koddaki varsayılan kullanılır.
+model ReferenceValue {
+  key       String   @id
+  value     Float
+  source    String
+  sourceUrl String?  @map("source_url")
+  verified  Boolean  @default(false)
+  updatedAt DateTime @updatedAt @map("updated_at")
+  updatedBy String?  @map("updated_by")
+
+  @@map("reference_values")
+}

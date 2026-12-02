@@ -2,6 +2,7 @@ import { redirect } from "next/navigation";
 import { getCurrentSession } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { getUserSimulationQuota } from "@/lib/quota";
+import { getModelParameters } from "@/lib/referenceStore";
 import {
   SimulationWorkspace,
   type SimulationHistoryItem,
@@ -22,6 +23,7 @@ export default async function SimulasyonPage({ searchParams }: PageProps) {
   }
 
   const { sinif } = await searchParams;
+  const modelParams = await getModelParameters();
 
   const [classrooms, quota, rawSimulations] = await Promise.all([
     prisma.classroom.findMany({
@@ -95,6 +97,13 @@ export default async function SimulasyonPage({ searchParams }: PageProps) {
 
       <div className="mt-6">
         <SimulationWorkspace
+          referencePrices={{
+            electricityTlPerKwh: modelParams.prices.electricityTlPerKwh,
+            fuelTlPerUnit: modelParams.prices.fuelTlPerUnit,
+            asOf: modelParams.oldestUpdatedAt.toISOString(),
+            hasStale: modelParams.hasStale,
+            hasUnverified: modelParams.hasUnverified,
+          }}
           classrooms={classrooms.map(({ latitude, ...c }) => ({
             ...c,
             hasLocation: latitude !== null,

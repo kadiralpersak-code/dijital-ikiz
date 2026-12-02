@@ -2,15 +2,16 @@
 
 import type { Dispatch, SetStateAction } from "react";
 import { Monitor, Plus, Trash2 } from "lucide-react";
-import { DIGITAL_DEVICE_PRESETS, type DigitalDevice } from "@/lib/constants";
+import type { DigitalDevice } from "@/lib/constants";
 
 interface DeviceListEditorProps {
   devices: DigitalDevice[];
   onChange: Dispatch<SetStateAction<DigitalDevice[]>>;
+  presets: DigitalDevice[];
 }
 
 /** Sınıftaki dijital cihazların (akıllı tahta, bilgisayar vb.) dinamik listesi. */
-export function DeviceListEditor({ devices, onChange }: DeviceListEditorProps) {
+export function DeviceListEditor({ devices, onChange, presets }: DeviceListEditorProps) {
   function addDevice(preset?: DigitalDevice) {
     onChange((prev) => [
       ...prev,
@@ -60,7 +61,7 @@ export function DeviceListEditor({ devices, onChange }: DeviceListEditorProps) {
 
       {/* Hızlı Şablonlar */}
       <div className="mt-3 flex flex-wrap gap-2">
-        {DIGITAL_DEVICE_PRESETS.map((preset) => (
+        {presets.map((preset) => (
           <button
             key={preset.name}
             type="button"

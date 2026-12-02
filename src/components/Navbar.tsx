@@ -13,6 +13,7 @@ import {
   X,
   LogIn,
   UserPlus,
+  Library,
 } from "lucide-react";
 
 interface NavbarProps {
@@ -32,6 +33,7 @@ export function Navbar({ user }: NavbarProps) {
     { href: "/panel", label: "Panel", icon: LayoutDashboard },
     { href: "/siniflar/yeni", label: "Yeni Sınıf", icon: School },
     { href: "/simulasyon", label: "Simülasyon", icon: Flame },
+    { href: "/referans", label: "Referanslar", icon: Library },
   ];
 
   async function handleLogout() {

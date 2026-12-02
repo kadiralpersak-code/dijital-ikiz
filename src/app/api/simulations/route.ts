@@ -4,7 +4,8 @@ import { prisma } from "@/lib/prisma";
 import { getCurrentSession } from "@/lib/auth";
 import { unauthorizedResponse } from "@/lib/apiHelpers";
 import { simulationRequestSchema } from "@/lib/validation";
-import { defaultPricesFor, runWhatIfComparison } from "@/lib/energyEngine";
+import { runWhatIfComparison } from "@/lib/energyEngine";
+import { getModelParameters } from "@/lib/referenceStore";
 import {
   consumeSimulationQuota,
   getUserSimulationQuota,
@@ -76,11 +77,16 @@ export async function POST(request: Request) {
     }
 
     // 4. Deterministik fizik motoru ile hesapla
+    const params = await getModelParameters();
     const comparison = runWhatIfComparison(
-      toPhysicsInput(classroom),
+      toPhysicsInput(classroom, params),
       { outdoorTempC, targetIndoorTempC },
       whatIf,
-      prices ?? defaultPricesFor(classroom.heatingStyle)
+      prices ?? {
+        electricityTlPerKwh: params.prices.electricityTlPerKwh,
+        fuelTlPerUnit: params.prices.fuelTlPerUnit[classroom.heatingStyle],
+      },
+      params.investment
     );
 
     const activeResult = comparison.hasWhatIf

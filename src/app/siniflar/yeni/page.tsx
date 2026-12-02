@@ -3,6 +3,7 @@ import { redirect } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
 import { getCurrentSession } from "@/lib/auth";
 import { ClassroomForm } from "@/components/ClassroomForm";
+import { getModelParameters } from "@/lib/referenceStore";
 
 export default async function YeniSinifPage() {
   const session = await getCurrentSession();
@@ -31,7 +32,7 @@ export default async function YeniSinifPage() {
       </div>
 
       <div className="mt-6">
-        <ClassroomForm mode="create" />
+        <ClassroomForm mode="create" devicePresets={(await getModelParameters()).devicePresets} />
       </div>
     </div>
   );

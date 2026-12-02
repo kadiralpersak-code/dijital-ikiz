@@ -3,6 +3,7 @@ import { HEATING_STYLE_LABELS, type DigitalDevice } from "./constants";
 import type { ActualConsumption, ClassroomPhysicsInput } from "./energyEngine";
 import { digitalDeviceSchema, type ClassroomInput } from "./validation";
 import { resolveCoordinates } from "./weather";
+import type { ModelParameters } from "./referenceValues";
 
 /** Veritabanındaki JSON cihaz listesini doğrulayarak okur; bozuk kayıtları atlar. */
 export function parseDigitalDevices(value: unknown): DigitalDevice[] {
@@ -58,8 +59,12 @@ export function resolveActualConsumption(c: ConsumptionFields): ActualConsumptio
   };
 }
 
-export function toPhysicsInput(c: Classroom): ClassroomPhysicsInput {
+export function toPhysicsInput(
+  c: Classroom,
+  parameters?: Pick<ModelParameters, "emission" | "lampWatt">
+): ClassroomPhysicsInput {
   return {
+    parameters,
     areaM2: c.areaM2,
     ceilingHeightM: c.ceilingHeightM,
     windowCount: c.windowCount,

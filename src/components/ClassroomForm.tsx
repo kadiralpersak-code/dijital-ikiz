@@ -65,6 +65,8 @@ export interface ClassroomFormInitialData {
 interface ClassroomFormProps {
   mode: "create" | "edit";
   initialData?: ClassroomFormInitialData;
+  /** Referans değerlerden gelen hazır cihaz şablonları */
+  devicePresets: DigitalDevice[];
 }
 
 const DEFAULT_DATA: ClassroomFormInitialData = {
@@ -94,7 +96,7 @@ const DEFAULT_DATA: ClassroomFormInitialData = {
 const INPUT_CLASS =
   "mt-1.5 w-full rounded-xl border border-line bg-white px-3.5 py-2.5 text-sm focus:border-eco focus:outline-none focus:ring-2 focus:ring-emerald-500/20";
 
-export function ClassroomForm({ mode, initialData }: ClassroomFormProps) {
+export function ClassroomForm({ mode, initialData, devicePresets }: ClassroomFormProps) {
   const router = useRouter();
   const data = initialData ?? DEFAULT_DATA;
 
@@ -641,7 +643,11 @@ export function ClassroomForm({ mode, initialData }: ClassroomFormProps) {
       </section>
 
       {/* 4. Dijital Cihazlar */}
-      <DeviceListEditor devices={digitalDevices} onChange={setDigitalDevices} />
+      <DeviceListEditor
+        devices={digitalDevices}
+        onChange={setDigitalDevices}
+        presets={devicePresets}
+      />
 
       {/* 5. Gerçek Aylık Tüketim */}
       <section className="rounded-2xl border border-line bg-white p-5 sm:p-6">

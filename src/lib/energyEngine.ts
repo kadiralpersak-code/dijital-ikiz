@@ -34,6 +34,7 @@ import {
   WINDOW_TYPE_LABELS,
   type DigitalDevice,
 } from "./constants";
+import type { ModelParameters } from "./referenceValues";
 import { fmt } from "./format";
 
 /** Sonuç nesnesinin yapısı değiştiğinde artırılır; eski kayıtlar ayrıntılı gösterilmez. */
@@ -71,6 +72,8 @@ export interface ClassroomPhysicsInput {
   /** Senaryo düzenleyicileri (varsayılan: 1 ve true) */
   infiltrationMultiplier?: number;
   includeStandby?: boolean;
+  /** Referans değerlerden gelen emisyon katsayıları ve lamba güçleri */
+  parameters?: Pick<ModelParameters, "emission" | "lampWatt">;
 }
 
 export interface SimulationConditions {
@@ -320,6 +323,20 @@ interface HeatBalance {
   co2Kg: number;
 }
 
+/** Isınma kaynağının emisyon katsayısı; elektrikli sistemler şebeke katsayısını kullanır. */
+function heatingCo2Factor(classroom: ClassroomPhysicsInput): number {
+  const e = classroom.parameters?.emission;
+  if (!e) return HEATING_STYLE_LABELS[classroom.heatingStyle].co2FactorKgPerKwh;
+  switch (classroom.heatingStyle) {
+    case "DOGALGAZ_KAZAN":
+      return e.naturalGas;
+    case "KOMUR":
+      return e.coal;
+    default:
+      return e.electricity;
+  }
+}
+
 /** Tek bir dış sıcaklık için sınıfın ısı dengesini ve aylık enerji ihtiyacını hesaplar. */
 function computeHeatBalance(
   classroom: ClassroomPhysicsInput,
@@ -373,7 +390,9 @@ function computeHeatBalance(
 
   // Elektrik yükleri
   const totalLampPowerW =
-    classroom.lampCount * LAMP_TYPE_LABELS[classroom.lampType].watt;
+    classroom.lampCount *
+    (classroom.parameters?.lampWatt[classroom.lampType] ??
+      LAMP_TYPE_LABELS[classroom.lampType].watt);
 
   // Isı kazançları (ısıtma süresine yayılmış ortalama W)
   const peopleHeatGainW =
@@ -427,8 +446,8 @@ function computeHeatBalance(
     (1000 * systemEfficiency);
 
   const co2Kg =
-    heatingKwh * heatingMeta.co2FactorKgPerKwh +
-    electricKwh * ELECTRICITY_CO2_KG_PER_KWH;
+    heatingKwh * heatingCo2Factor(classroom) +
+    electricKwh * (classroom.parameters?.emission.electricity ?? ELECTRICITY_CO2_KG_PER_KWH);
 
   return {
     deltaTempC,
@@ -640,7 +659,8 @@ export function energyCostTl(
 
 export function buildInvestmentItems(
   classroom: ClassroomPhysicsInput,
-  whatIf: WhatIfOptions
+  whatIf: WhatIfOptions,
+  costs: ModelParameters["investment"] = INVESTMENT_COSTS_TL
 ): InvestmentItem[] {
   const items: InvestmentItem[] = [];
   const windowArea = classroom.windowCount * classroom.singleWindowAreaM2;
@@ -655,25 +675,25 @@ export function buildInvestmentItems(
   const deviceCount = classroom.digitalDevices.reduce((s, d) => s + d.count, 0);
 
   if (whatIf.upgradeToIsicam && classroom.windowType !== "ISICAM") {
-    items.push({ label: "Isıcam pencere", tl: windowArea * INVESTMENT_COSTS_TL.isicamPerM2 });
+    items.push({ label: "Isıcam pencere", tl: windowArea * costs.isicamPerM2 });
   }
   if (whatIf.upgradeToLed && classroom.lampType !== "LED") {
-    items.push({ label: "LED armatür", tl: classroom.lampCount * INVESTMENT_COSTS_TL.ledPerLamp });
+    items.push({ label: "LED armatür", tl: classroom.lampCount * costs.ledPerLamp });
   }
   if (whatIf.addWallInsulation && classroom.wallInsulation !== "MANTOLAMALI") {
-    items.push({ label: "Dış cephe mantolama", tl: wallArea * INVESTMENT_COSTS_TL.wallInsulationPerM2 });
+    items.push({ label: "Dış cephe mantolama", tl: wallArea * costs.wallInsulationPerM2 });
   }
   if (whatIf.sealWindows) {
-    items.push({ label: "Pencere fitili", tl: classroom.windowCount * INVESTMENT_COSTS_TL.sealingPerWindow });
+    items.push({ label: "Pencere fitili", tl: classroom.windowCount * costs.sealingPerWindow });
   }
   if (whatIf.switchToHeatPump && classroom.heatingStyle !== "ISI_POMPASI_KLIMA") {
-    items.push({ label: "Isı pompası (klima)", tl: INVESTMENT_COSTS_TL.heatPumpPerClassroom });
+    items.push({ label: "Isı pompası (klima)", tl: costs.heatPumpPerClassroom });
   }
   if (whatIf.motionSensorLighting && classroom.lampCount > 0) {
-    items.push({ label: "Hareket sensörü", tl: INVESTMENT_COSTS_TL.motionSensorPerClassroom });
+    items.push({ label: "Hareket sensörü", tl: costs.motionSensorPerClassroom });
   }
   if (whatIf.eliminateStandby && deviceCount > 0) {
-    items.push({ label: "Zamanlayıcılı priz", tl: deviceCount * INVESTMENT_COSTS_TL.smartPlugPerDevice });
+    items.push({ label: "Zamanlayıcılı priz", tl: deviceCount * costs.smartPlugPerDevice });
   }
   return items.map((i) => ({ ...i, tl: round2(i.tl) }));
 }
@@ -691,7 +711,8 @@ export function runWhatIfComparison(
   classroom: ClassroomPhysicsInput,
   conditions: SimulationConditions,
   whatIf: WhatIfOptions = {},
-  prices: EnergyPrices = defaultPricesFor(classroom.heatingStyle)
+  prices: EnergyPrices = defaultPricesFor(classroom.heatingStyle),
+  investmentCosts: ModelParameters["investment"] = INVESTMENT_COSTS_TL
 ): WhatIfComparisonResult {
   const baseline = calculateClassroomEnergy(classroom, conditions);
   const baselineSeason = estimateSeason(classroom, conditions.targetIndoorTempC);
@@ -747,7 +768,9 @@ export function runWhatIfComparison(
     prices
   );
   const annualSavedTl = baselineSeasonTl - improvedSeasonTl;
-  const investmentItems = hasWhatIf ? buildInvestmentItems(classroom, whatIf) : [];
+  const investmentItems = hasWhatIf
+    ? buildInvestmentItems(classroom, whatIf, investmentCosts)
+    : [];
   const investmentTl = investmentItems.reduce((sum, i) => sum + i.tl, 0);
   const paybackYears =
     investmentTl > 0 && annualSavedTl > 0

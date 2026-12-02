@@ -4,7 +4,7 @@ import { jwtVerify } from "jose";
 
 const SESSION_COOKIE_NAME = "ekosinif_session";
 
-const PROTECTED_PREFIXES = ["/panel", "/siniflar", "/simulasyon"];
+const PROTECTED_PREFIXES = ["/panel", "/siniflar", "/simulasyon", "/referans"];
 const AUTH_PAGES = ["/giris", "/kayit"];
 
 async function isValidToken(token: string): Promise<boolean> {
@@ -77,6 +77,7 @@ export const config = {
     "/panel/:path*",
     "/siniflar/:path*",
     "/simulasyon/:path*",
+    "/referans/:path*",
     "/giris",
     "/kayit",
   ],

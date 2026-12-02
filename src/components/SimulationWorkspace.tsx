@@ -21,7 +21,6 @@ import type { ClimateRegion } from "@prisma/client";
 import type { HeatingStyle } from "@prisma/client";
 import {
   CLIMATE_REGION_LABELS,
-  DEFAULT_ENERGY_PRICES,
   HEATING_STYLE_LABELS,
   SCHOOL_MONTHS,
 } from "@/lib/constants";
@@ -68,7 +67,17 @@ export interface SimulationHistoryItem {
   comparison: WhatIfComparisonResult | null;
 }
 
+export interface ReferencePriceInfo {
+  electricityTlPerKwh: number;
+  fuelTlPerUnit: Record<HeatingStyle, number>;
+  /** En eski referans değerin tarihi (ISO) */
+  asOf: string;
+  hasStale: boolean;
+  hasUnverified: boolean;
+}
+
 interface SimulationWorkspaceProps {
+  referencePrices: ReferencePriceInfo;
   classrooms: ClassroomOption[];
   initialClassroomId: string;
   initialQuota: QuotaStatus;
@@ -83,6 +92,7 @@ function printReport() {
 }
 
 export function SimulationWorkspace({
+  referencePrices,
   classrooms,
   initialClassroomId,
   initialQuota,
@@ -94,7 +104,7 @@ export function SimulationWorkspace({
   const [whatIf, setWhatIf] = useState<WhatIfToggles>(EMPTY_WHAT_IF);
   const [tempDropC, setTempDropC] = useState(0);
   const [electricityPrice, setElectricityPrice] = useState(
-    String(DEFAULT_ENERGY_PRICES.electricityTlPerKwh)
+    String(referencePrices.electricityTlPerKwh)
   );
   const [fuelPriceOverride, setFuelPriceOverride] = useState<string | null>(null);
 
@@ -119,7 +129,7 @@ export function SimulationWorkspace({
     fuelPriceOverride ??
     String(
       selectedClassroom
-        ? DEFAULT_ENERGY_PRICES.fuelTlPerUnit[selectedClassroom.heatingStyle]
+        ? referencePrices.fuelTlPerUnit[selectedClassroom.heatingStyle]
         : 0
     );
 
@@ -391,6 +401,11 @@ export function SimulationWorkspace({
           fuelPrice={fuelPrice}
           onFuelPriceChange={setFuelPriceOverride}
           fuel={fuel}
+          referenceNote={{
+            asOf: referencePrices.asOf,
+            hasStale: referencePrices.hasStale,
+            hasUnverified: referencePrices.hasUnverified,
+          }}
         />
 
         <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">

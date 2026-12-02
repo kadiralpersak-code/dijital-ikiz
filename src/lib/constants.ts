@@ -7,6 +7,7 @@ import type {
   WallInsulation,
   WindowType,
 } from "@prisma/client";
+import { DEFAULT_MODEL_PARAMETERS } from "./referenceValues";
 
 export const WINDOW_TYPE_LABELS: Record<
   WindowType,
@@ -248,7 +249,7 @@ export const CLIMATE_REGION_LABELS: Record<
   },
 };
 
-export const ELECTRICITY_CO2_KG_PER_KWH = 0.44;
+export const ELECTRICITY_CO2_KG_PER_KWH = DEFAULT_MODEL_PARAMETERS.emission.electricity;
 export const SCHOOL_DAYS_PER_MONTH = 22;
 /** Günlük ders (öğrencili) süresi, saat */
 export const LESSON_HOURS_PER_DAY = 7;
@@ -275,30 +276,9 @@ export const WINDOW_SEALING_INFILTRATION_FACTOR = 0.6;
 export const MOTION_SENSOR_LIGHTING_FACTOR = 0.75;
 export const DEFAULT_TARGET_INDOOR_TEMP_C = 21;
 
-/**
- * Varsayılan birim fiyatlar (TL, vergiler dahil yaklaşık). Simülasyon ekranında
- * okulun kendi faturasındaki birim fiyatlarla değiştirilebilir.
- */
-export const DEFAULT_ENERGY_PRICES = {
-  electricityTlPerKwh: 4.5,
-  fuelTlPerUnit: {
-    DOGALGAZ_KAZAN: 15,
-    KOMUR: 10,
-    ISI_POMPASI_KLIMA: 0,
-    ELEKTRIKLI_ISITICI: 0,
-  } satisfies Record<HeatingStyle, number>,
-};
-
-/** İyileştirmelerin yaklaşık yatırım maliyetleri (TL, montaj dahil). */
-export const INVESTMENT_COSTS_TL = {
-  isicamPerM2: 4500,
-  ledPerLamp: 700,
-  wallInsulationPerM2: 1500,
-  sealingPerWindow: 250,
-  heatPumpPerClassroom: 60000,
-  motionSensorPerClassroom: 2000,
-  smartPlugPerDevice: 400,
-};
+/** Piyasa değerlerinin varsayılanları referenceValues.ts'de tek yerde tutulur. */
+export const DEFAULT_ENERGY_PRICES = DEFAULT_MODEL_PARAMETERS.prices;
+export const INVESTMENT_COSTS_TL = DEFAULT_MODEL_PARAMETERS.investment;
 
 export interface DigitalDevice {
   name: string;
@@ -307,12 +287,7 @@ export interface DigitalDevice {
   daily_hours: number;
 }
 
-export const DIGITAL_DEVICE_PRESETS: DigitalDevice[] = [
-  { name: "Akıllı Tahta", count: 1, watt: 250, daily_hours: 6 },
-  { name: "Bilgisayar", count: 1, watt: 150, daily_hours: 5 },
-  { name: "Projeksiyon", count: 1, watt: 280, daily_hours: 3 },
-  { name: "Yazıcı", count: 1, watt: 100, daily_hours: 1 },
-];
+export const DIGITAL_DEVICE_PRESETS: DigitalDevice[] = DEFAULT_MODEL_PARAMETERS.devicePresets;
 
 export const SAMPLE_CLASSROOM_DATA = {
   name: "10-A Fen Sınıfı",
