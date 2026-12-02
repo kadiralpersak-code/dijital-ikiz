@@ -34,6 +34,7 @@ export default async function SimulasyonPage({ searchParams }: PageProps) {
         windowType: true,
         lampType: true,
         climateRegion: true,
+        heatingStyle: true,
         actualMonthlyEnergyKwh: true,
       },
     }),

@@ -4,7 +4,13 @@ import { ArrowLeft, Flame } from "lucide-react";
 import { getCurrentSession } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { ClassroomForm } from "@/components/ClassroomForm";
-import { parseDigitalDevices } from "@/lib/classroomModel";
+import { parseDigitalDevices, toPhysicsInput } from "@/lib/classroomModel";
+import { BillHistory, type BillRow } from "@/components/BillHistory";
+import {
+  DEFAULT_TARGET_INDOOR_TEMP_C,
+  HEATING_STYLE_LABELS,
+} from "@/lib/constants";
+import { estimateCalendarMonthKwh } from "@/lib/energyEngine";
 
 interface PageProps {
   params: Promise<{ id: string }>;
@@ -26,6 +32,20 @@ export default async function SinifDuzenlePage({ params }: PageProps) {
   }
 
   const devices = parseDigitalDevices(classroom.digitalDevices);
+  const physics = toPhysicsInput(classroom);
+  const rawBills = await prisma.energyBill.findMany({
+    where: { classroomId: classroom.id },
+    orderBy: [{ year: "asc" }, { month: "asc" }],
+  });
+  const bills: BillRow[] = rawBills.map((b) => ({
+    id: b.id,
+    year: b.year,
+    month: b.month,
+    electricKwh: b.electricKwh,
+    fuelAmount: b.fuelAmount,
+    totalKwh: b.totalKwh,
+    modelKwh: estimateCalendarMonthKwh(physics, b.month, DEFAULT_TARGET_INDOOR_TEMP_C),
+  }));
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-8">
@@ -82,6 +102,14 @@ export default async function SinifDuzenlePage({ params }: PageProps) {
             actualMonthlyFuelAmount: classroom.actualMonthlyFuelAmount,
             actualMonthlyEnergyKwh: classroom.actualMonthlyEnergyKwh,
           }}
+        />
+      </div>
+
+      <div className="mt-6">
+        <BillHistory
+          classroomId={classroom.id}
+          fuel={HEATING_STYLE_LABELS[classroom.heatingStyle].fuel}
+          bills={bills}
         />
       </div>
     </div>

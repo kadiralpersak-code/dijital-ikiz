@@ -4,10 +4,7 @@ import Link from "next/link";
 import { FormEvent, useState } from "react";
 import {
   Play,
-  Sparkles,
   ThermometerSnowflake,
-  Lightbulb,
-  Layers,
   AlertCircle,
   AlertTriangle,
   CheckCircle2,
@@ -22,7 +19,19 @@ import { QuotaBanner } from "@/components/QuotaBanner";
 import { SimulationCharts } from "@/components/SimulationCharts";
 import type { QuotaStatus } from "@/lib/quota";
 import type { ClimateRegion } from "@prisma/client";
-import { CLIMATE_REGION_LABELS, SCHOOL_MONTHS } from "@/lib/constants";
+import type { HeatingStyle } from "@prisma/client";
+import {
+  CLIMATE_REGION_LABELS,
+  DEFAULT_ENERGY_PRICES,
+  HEATING_STYLE_LABELS,
+  SCHOOL_MONTHS,
+} from "@/lib/constants";
+import { CostAnalysisCard } from "@/components/CostAnalysisCard";
+import {
+  EMPTY_WHAT_IF,
+  WhatIfPanel,
+  type WhatIfToggles,
+} from "@/components/WhatIfPanel";
 import type { WhatIfComparisonResult } from "@/lib/energyEngine";
 
 export interface ClassroomOption {
@@ -32,6 +41,7 @@ export interface ClassroomOption {
   windowType: string;
   lampType: string;
   climateRegion: ClimateRegion;
+  heatingStyle: HeatingStyle;
   actualMonthlyEnergyKwh: number;
 }
 
@@ -68,9 +78,12 @@ export function SimulationWorkspace({
   const [classroomId, setClassroomId] = useState(initialClassroomId);
   const [outdoorTempC, setOutdoorTempC] = useState("5");
   const [targetIndoorTempC, setTargetIndoorTempC] = useState("21");
-  const [upgradeToIsicam, setUpgradeToIsicam] = useState(false);
-  const [upgradeToLed, setUpgradeToLed] = useState(false);
-  const [lowerTempBy2C, setLowerTempBy2C] = useState(false);
+  const [whatIf, setWhatIf] = useState<WhatIfToggles>(EMPTY_WHAT_IF);
+  const [tempDropC, setTempDropC] = useState(0);
+  const [electricityPrice, setElectricityPrice] = useState(
+    String(DEFAULT_ENERGY_PRICES.electricityTlPerKwh)
+  );
+  const [fuelPriceOverride, setFuelPriceOverride] = useState<string | null>(null);
 
   const [quota, setQuota] = useState<QuotaStatus>(initialQuota);
   const [history, setHistory] = useState<SimulationHistoryItem[]>(initialHistory);
@@ -86,6 +99,16 @@ export function SimulationWorkspace({
   const selectedRegion = selectedClassroom
     ? CLIMATE_REGION_LABELS[selectedClassroom.climateRegion]
     : null;
+  const fuel = selectedClassroom
+    ? HEATING_STYLE_LABELS[selectedClassroom.heatingStyle].fuel
+    : null;
+  const fuelPrice =
+    fuelPriceOverride ??
+    String(
+      selectedClassroom
+        ? DEFAULT_ENERGY_PRICES.fuelTlPerUnit[selectedClassroom.heatingStyle]
+        : 0
+    );
 
   const [running, setRunning] = useState(false);
   const [deletingId, setDeletingId] = useState<string | null>(null);
@@ -106,10 +129,10 @@ export function SimulationWorkspace({
           classroomId,
           outdoorTempC: Number(outdoorTempC),
           targetIndoorTempC: Number(targetIndoorTempC),
-          whatIf: {
-            upgradeToIsicam,
-            upgradeToLed,
-            lowerTempBy2C,
+          whatIf: { ...whatIf, lowerTempByC: tempDropC },
+          prices: {
+            electricityTlPerKwh: Number(electricityPrice),
+            fuelTlPerUnit: fuel ? Number(fuelPrice) : 0,
           },
         }),
       });
@@ -334,68 +357,18 @@ export function SimulationWorkspace({
           </div>
         </div>
 
-        {/* Ne Olurdu? (What-If) Anahtarları */}
-        <div className="mt-5">
-          <p className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-slate-500">
-            <Sparkles className="h-3.5 w-3.5 text-[#059669]" />
-            &ldquo;Ne Olurdu?&rdquo; (What-If) İyileştirme Senaryoları
-          </p>
-          <div className="mt-2.5 grid grid-cols-1 gap-3 sm:grid-cols-3">
-            <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-[#E2E8F0] p-3.5 hover:border-emerald-300 hover:bg-emerald-50/40 transition-colors">
-              <input
-                type="checkbox"
-                checked={upgradeToIsicam}
-                onChange={(e) => setUpgradeToIsicam(e.target.checked)}
-                className="mt-0.5 h-4 w-4 accent-[#059669]"
-              />
-              <div>
-                <span className="flex items-center gap-1.5 text-sm font-semibold text-[#0F172A]">
-                  <Layers className="h-4 w-4 text-[#059669]" />
-                  Camları Isıcam Yap
-                </span>
-                <span className="mt-0.5 block text-xs text-slate-500">
-                  U-değerini 1,4 W/m²K seviyesine düşürür.
-                </span>
-              </div>
-            </label>
-
-            <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-[#E2E8F0] p-3.5 hover:border-emerald-300 hover:bg-emerald-50/40 transition-colors">
-              <input
-                type="checkbox"
-                checked={upgradeToLed}
-                onChange={(e) => setUpgradeToLed(e.target.checked)}
-                className="mt-0.5 h-4 w-4 accent-[#059669]"
-              />
-              <div>
-                <span className="flex items-center gap-1.5 text-sm font-semibold text-[#0F172A]">
-                  <Lightbulb className="h-4 w-4 text-[#D97706]" />
-                  Lambaları LED&apos;e Çevir
-                </span>
-                <span className="mt-0.5 block text-xs text-slate-500">
-                  Floresan yerine 18 W LED kullanır.
-                </span>
-              </div>
-            </label>
-
-            <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-[#E2E8F0] p-3.5 hover:border-emerald-300 hover:bg-emerald-50/40 transition-colors">
-              <input
-                type="checkbox"
-                checked={lowerTempBy2C}
-                onChange={(e) => setLowerTempBy2C(e.target.checked)}
-                className="mt-0.5 h-4 w-4 accent-[#059669]"
-              />
-              <div>
-                <span className="flex items-center gap-1.5 text-sm font-semibold text-[#0F172A]">
-                  <ThermometerSnowflake className="h-4 w-4 text-[#0F172A]" />
-                  Hedef Sıcaklığı 2°C Düşür
-                </span>
-                <span className="mt-0.5 block text-xs text-slate-500">
-                  Termostatı 2°C azaltarak ısıtma tasarrufu sağlar.
-                </span>
-              </div>
-            </label>
-          </div>
-        </div>
+        {/* Ne Olurdu? (What-If) Senaryoları */}
+        <WhatIfPanel
+          toggles={whatIf}
+          onToggle={(key, value) => setWhatIf((prev) => ({ ...prev, [key]: value }))}
+          tempDropC={tempDropC}
+          onTempDropChange={setTempDropC}
+          electricityPrice={electricityPrice}
+          onElectricityPriceChange={setElectricityPrice}
+          fuelPrice={fuelPrice}
+          onFuelPriceChange={setFuelPriceOverride}
+          fuel={fuel}
+        />
 
         <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <p className="text-xs text-slate-500">
@@ -539,6 +512,9 @@ export function SimulationWorkspace({
               </div>
             </div>
           )}
+
+          {/* Maliyet ve Geri Ödeme */}
+          <CostAnalysisCard comparison={activeComparison} />
 
           {/* Eğitim Yılı Tahmini */}
           <div className="rounded-2xl border border-[#E2E8F0] bg-white p-4 sm:p-5">

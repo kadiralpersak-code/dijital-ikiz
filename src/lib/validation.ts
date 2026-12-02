@@ -114,12 +114,64 @@ export const simulationRequestSchema = z.object({
       upgradeToIsicam: z.boolean().default(false),
       upgradeToLed: z.boolean().default(false),
       lowerTempBy2C: z.boolean().default(false),
+      lowerTempByC: z.coerce
+        .number()
+        .min(0, "Sıcaklık düşürme 0 °C'den az olamaz.")
+        .max(4, "Sıcaklık en fazla 4 °C düşürülebilir.")
+        .default(0),
+      addWallInsulation: z.boolean().default(false),
+      sealWindows: z.boolean().default(false),
+      switchToHeatPump: z.boolean().default(false),
+      motionSensorLighting: z.boolean().default(false),
+      eliminateStandby: z.boolean().default(false),
     })
     .default({
       upgradeToIsicam: false,
       upgradeToLed: false,
       lowerTempBy2C: false,
+      lowerTempByC: 0,
+      addWallInsulation: false,
+      sealWindows: false,
+      switchToHeatPump: false,
+      motionSensorLighting: false,
+      eliminateStandby: false,
     }),
+  prices: z
+    .object({
+      electricityTlPerKwh: z.coerce
+        .number()
+        .min(0.1, "Elektrik birim fiyatı en az 0,1 TL olmalıdır.")
+        .max(100, "Elektrik birim fiyatı en fazla 100 TL olabilir."),
+      fuelTlPerUnit: z.coerce
+        .number()
+        .min(0, "Yakıt birim fiyatı negatif olamaz.")
+        .max(1000, "Yakıt birim fiyatı en fazla 1000 TL olabilir."),
+    })
+    .optional(),
 });
 
 export type SimulationRequestInput = z.infer<typeof simulationRequestSchema>;
+
+export const energyBillSchema = z.object({
+  year: z.coerce
+    .number()
+    .int("Yıl tam sayı olmalıdır.")
+    .min(2015, "Yıl 2015'ten önce olamaz.")
+    .max(2100, "Geçerli bir yıl girin."),
+  month: z.coerce
+    .number()
+    .int("Ay tam sayı olmalıdır.")
+    .min(1, "Geçerli bir ay seçin.")
+    .max(12, "Geçerli bir ay seçin."),
+  electricKwh: z.coerce
+    .number()
+    .min(0, "Elektrik tüketimi negatif olamaz.")
+    .max(100000, "Elektrik tüketimi 100.000 kWh değerini aşamaz."),
+  fuelAmount: z.coerce
+    .number()
+    .min(0, "Yakıt tüketimi negatif olamaz.")
+    .max(100000, "Yakıt tüketimi 100.000 birimi aşamaz.")
+    .default(0),
+});
+
+export type EnergyBillInput = z.infer<typeof energyBillSchema>;

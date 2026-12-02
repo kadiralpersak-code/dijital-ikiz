@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import {
   buildScenarioLabel,
   calculateClassroomEnergy,
+  estimateCalendarMonthKwh,
   estimateSeason,
   runWhatIfComparison,
   type ClassroomPhysicsInput,
@@ -186,5 +187,78 @@ describe("energyEngine — Fiziksel Hesaplama Motoru", () => {
 
   it("What-If seçilmediğinde senaryo etiketi 'Mevcut Durum' olur", () => {
     expect(buildScenarioLabel({})).toBe("Mevcut Durum");
+  });
+
+  it("fitil, mantolama ve bekleme modu senaryoları tüketimi azaltır", () => {
+    const base = runWhatIfComparison(baseClassroom, winter, {});
+    for (const option of [
+      { sealWindows: true },
+      { addWallInsulation: true },
+      { eliminateStandby: true },
+    ]) {
+      const c = runWhatIfComparison(baseClassroom, winter, option);
+      expect(c.hasWhatIf).toBe(true);
+      expect(c.improved.estimatedMonthlyTotalKwh).toBeLessThan(
+        base.baseline.estimatedMonthlyTotalKwh
+      );
+    }
+    const standby = runWhatIfComparison(baseClassroom, winter, { eliminateStandby: true });
+    expect(standby.baseline.estimatedMonthlyStandbyKwh).toBeGreaterThan(0);
+    expect(standby.improved.estimatedMonthlyStandbyKwh).toBe(0);
+  });
+
+  it("hareket sensörü elektriği azaltır ama kışın kaybolan lamba ısısı ısıtmayı artırır", () => {
+    const c = runWhatIfComparison(baseClassroom, winter, { motionSensorLighting: true });
+    expect(c.improved.estimatedMonthlyElectricKwh).toBeLessThan(
+      c.baseline.estimatedMonthlyElectricKwh
+    );
+    expect(c.improved.estimatedMonthlyHeatingKwh).toBeGreaterThan(
+      c.baseline.estimatedMonthlyHeatingKwh
+    );
+  });
+
+  it("ısı pompasına geçiş kWh ve CO₂ düşürür, maliyeti elektrik fiyatıyla hesaplar", () => {
+    const c = runWhatIfComparison(baseClassroom, winter, { switchToHeatPump: true });
+    expect(c.improved.estimatedMonthlyHeatingKwh).toBeLessThan(
+      c.baseline.estimatedMonthlyHeatingKwh / 2
+    );
+    expect(c.annualSavedCo2Kg).toBeGreaterThan(0);
+    expect(c.cost.investmentItems.map((i) => i.label)).toContain("Isı pompası (klima)");
+  });
+
+  it("TL maliyeti, yıllık tasarrufu ve geri ödeme süresini hesaplar", () => {
+    const prices = { electricityTlPerKwh: 5, fuelTlPerUnit: 20 };
+    const c = runWhatIfComparison(
+      baseClassroom,
+      winter,
+      { upgradeToLed: true, sealWindows: true },
+      prices
+    );
+    expect(c.cost.prices).toEqual(prices);
+    expect(c.cost.baselineSeasonTl).toBeGreaterThan(c.cost.improvedSeasonTl);
+    expect(c.cost.annualSavedTl).toBeGreaterThan(0);
+    // 12 LED · 700 TL + 4 pencere · 250 TL = 9400 TL
+    expect(c.cost.investmentTl).toBeCloseTo(9400, 0);
+    expect(c.cost.paybackYears).toBeCloseTo(9400 / c.cost.annualSavedTl, 1);
+  });
+
+  it("sıcaklık düşürme ayarlanabilir ve 15 °C altına inmez", () => {
+    const c = runWhatIfComparison(
+      baseClassroom,
+      { outdoorTempC: 5, targetIndoorTempC: 17 },
+      { lowerTempByC: 4 }
+    );
+    expect(c.improved.deltaTempC).toBe(10);
+    expect(c.scenarioLabel).toBe("-4°C Sıcaklık Dönüşümü");
+    expect(c.cost.investmentTl).toBe(0);
+    expect(c.cost.paybackYears).toBeNull();
+  });
+
+  it("takvim ayı tahmini yaz tatilinde null, okul aylarında değer döner", () => {
+    expect(estimateCalendarMonthKwh(baseClassroom, 7, 21)).toBeNull();
+    expect(estimateCalendarMonthKwh(baseClassroom, 8, 21)).toBeNull();
+    const ocak = estimateCalendarMonthKwh(baseClassroom, 1, 21);
+    const season = estimateSeason(baseClassroom, 21);
+    expect(ocak).toBe(season.months.find((m) => m.key === "OCA")!.totalKwh);
   });
 });

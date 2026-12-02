@@ -3,7 +3,7 @@ import type { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { getCurrentSession } from "@/lib/auth";
 import { simulationRequestSchema } from "@/lib/validation";
-import { runWhatIfComparison } from "@/lib/energyEngine";
+import { defaultPricesFor, runWhatIfComparison } from "@/lib/energyEngine";
 import {
   consumeSimulationQuota,
   getUserSimulationQuota,
@@ -69,7 +69,8 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: firstError }, { status: 400 });
     }
 
-    const { classroomId, outdoorTempC, targetIndoorTempC, whatIf } = parsed.data;
+    const { classroomId, outdoorTempC, targetIndoorTempC, whatIf, prices } =
+      parsed.data;
 
     // 3. Sınıf sahipliğini doğrula
     const classroom = await prisma.classroom.findFirst({
@@ -87,7 +88,8 @@ export async function POST(request: Request) {
     const comparison = runWhatIfComparison(
       toPhysicsInput(classroom),
       { outdoorTempC, targetIndoorTempC },
-      whatIf
+      whatIf,
+      prices ?? defaultPricesFor(classroom.heatingStyle)
     );
 
     const activeResult = comparison.hasWhatIf

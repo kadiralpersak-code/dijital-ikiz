@@ -252,6 +252,39 @@ export const ROOF_TEMP_FACTOR = 0.9;
 /** Perde, çerçeve ve komşu bina gölgesi için güneş kazancı azaltma katsayısı */
 export const SOLAR_SHADING_FACTOR = 0.7;
 
+/** Kapalı cihazların prizde çektiği bekleme gücü (W / adet) */
+export const STANDBY_W_PER_DEVICE = 4;
+/** Fitil / sızdırmazlık bandı sonrası sızıntı çarpanı */
+export const WINDOW_SEALING_INFILTRATION_FACTOR = 0.6;
+/** Hareket sensörlü aydınlatmanın lamba süresine etkisi */
+export const MOTION_SENSOR_LIGHTING_FACTOR = 0.75;
+export const DEFAULT_TARGET_INDOOR_TEMP_C = 21;
+
+/**
+ * Varsayılan birim fiyatlar (TL, vergiler dahil yaklaşık). Simülasyon ekranında
+ * okulun kendi faturasındaki birim fiyatlarla değiştirilebilir.
+ */
+export const DEFAULT_ENERGY_PRICES = {
+  electricityTlPerKwh: 4.5,
+  fuelTlPerUnit: {
+    DOGALGAZ_KAZAN: 15,
+    KOMUR: 10,
+    ISI_POMPASI_KLIMA: 0,
+    ELEKTRIKLI_ISITICI: 0,
+  } satisfies Record<HeatingStyle, number>,
+};
+
+/** İyileştirmelerin yaklaşık yatırım maliyetleri (TL, montaj dahil). */
+export const INVESTMENT_COSTS_TL = {
+  isicamPerM2: 4500,
+  ledPerLamp: 700,
+  wallInsulationPerM2: 1500,
+  sealingPerWindow: 250,
+  heatPumpPerClassroom: 60000,
+  motionSensorPerClassroom: 2000,
+  smartPlugPerDevice: 400,
+};
+
 export interface DigitalDevice {
   name: string;
   count: number;
