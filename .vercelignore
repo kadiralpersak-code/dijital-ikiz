@@ -1,0 +1,6 @@
+# CLI ile deploy ederken gizli dosyalar Vercel'e yüklenmez; değişkenler Vercel kasasından gelir.
+.env*
+!.env.example
+.next
+node_modules
+coverage
