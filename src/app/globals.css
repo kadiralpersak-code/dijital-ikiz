@@ -1,0 +1,20 @@
+@import "tailwindcss";
+
+:root {
+  --bg-main: #f8fafc;
+  --bg-card: #ffffff;
+  --border-subtle: #e2e8f0;
+  --accent-eco: #059669;
+  --accent-eco-hover: #047857;
+  --accent-navy: #0f172a;
+  --warning-amber: #d97706;
+  --danger-red: #dc2626;
+}
+
+html,
+body {
+  background-color: var(--bg-main);
+  color: var(--accent-navy);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}

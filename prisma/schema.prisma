@@ -1,0 +1,101 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum WindowType {
+  TEK_CAM
+  CIFT_CAM
+  ISICAM
+}
+
+enum HeatingStyle {
+  DOGALGAZ_KAZAN
+  KOMUR
+  ISI_POMPASI_KLIMA
+  ELEKTRIKLI_ISITICI
+}
+
+enum LampType {
+  FLORESAN
+  LED
+}
+
+model User {
+  id           String       @id @default(uuid()) @db.Uuid
+  fullName     String       @map("full_name")
+  email        String       @unique
+  passwordHash String       @map("password_hash")
+  createdAt    DateTime     @default(now()) @map("created_at")
+
+  classrooms   Classroom[]
+  simulations  Simulation[]
+  usageLogs    UsageLog[]
+
+  @@map("users")
+}
+
+model Classroom {
+  id                     String       @id @default(uuid()) @db.Uuid
+  userId                 String       @map("user_id") @db.Uuid
+  name                   String
+  areaM2                 Float        @map("area_m2")
+  ceilingHeightM         Float        @default(3.0) @map("ceiling_height_m")
+  windowCount            Int          @map("window_count")
+  singleWindowAreaM2     Float        @default(2.0) @map("single_window_area_m2")
+  windowType             WindowType   @map("window_type")
+  heatingStyle           HeatingStyle @map("heating_style")
+  lampCount              Int          @map("lamp_count")
+  lampType               LampType     @map("lamp_type")
+  lampDailyHours         Float        @map("lamp_daily_hours")
+  digitalDevices         Json         @default("[]") @map("digital_devices")
+  actualMonthlyEnergyKwh Float        @map("actual_monthly_energy_kwh")
+  createdAt              DateTime     @default(now()) @map("created_at")
+  updatedAt              DateTime     @updatedAt @map("updated_at")
+
+  user                   User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  simulations            Simulation[]
+
+  @@index([userId])
+  @@map("classrooms")
+}
+
+model Simulation {
+  id                          String    @id @default(uuid()) @db.Uuid
+  userId                      String    @map("user_id") @db.Uuid
+  classroomId                 String    @map("classroom_id") @db.Uuid
+  outdoorTempC                Float     @map("outdoor_temp_c")
+  targetIndoorTempC           Float     @map("target_indoor_temp_c")
+  conductionHeatLossW         Float     @map("conduction_heat_loss_w")
+  ventilationHeatLossW        Float     @map("ventilation_heat_loss_w")
+  internalHeatGainW           Float     @map("internal_heat_gain_w")
+  estimatedMonthlyHeatingKwh  Float     @map("estimated_monthly_heating_kwh")
+  estimatedMonthlyElectricKwh Float     @map("estimated_monthly_electric_kwh")
+  actualVsEstimatedDiffKwh    Float     @map("actual_vs_estimated_diff_kwh")
+  scenarioLabel               String    @map("scenario_label")
+  scenarioMetadata            Json?     @map("scenario_metadata")
+  createdAt                   DateTime  @default(now()) @map("created_at")
+
+  user                        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  classroom                   Classroom @relation(fields: [classroomId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@index([classroomId])
+  @@map("simulations")
+}
+
+model UsageLog {
+  id         String   @id @default(uuid()) @db.Uuid
+  userId     String   @map("user_id") @db.Uuid
+  actionType String   @map("action_type")
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, actionType, createdAt])
+  @@map("usage_logs")
+}
