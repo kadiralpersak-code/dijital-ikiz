@@ -1,6 +1,6 @@
 # EkoSınıf İkiz — Okul Enerji ve Isı Kaybı Dijital İkiz Platformu
 
-**Canlı adres:** _(Vercel adresinizi buraya ekleyin, ör. `https://proje-adi.vercel.app`)_
+**Canlı adres:** https://dijital-ikiz-nu.vercel.app
 
 EkoSınıf İkiz, öğretmen ve öğrencilerin kendi sınıflarının **dijital ikizini** oluşturduğu, %100 Türkçe ve mobil uyumlu bir web uygulamasıdır. Sınıfın pencereleri, duvar yalıtımı, ısınma sistemi, lambaları, cihazları ve öğrenci sayısı girilir. Uygulama ısı kayıplarını, aylık enerji tüketimini, karbon ayak izini ve TL maliyetini fizik formülleriyle hesaplar, sonucu okulun **gerçek faturasıyla** karşılaştırır ve "Ne olurdu?" senaryolarıyla tasarruf potansiyelini gösterir.
 
